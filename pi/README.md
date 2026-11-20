@@ -7,6 +7,10 @@ current conversation to another working directory. The footer uses a commit-pinn
 fork with its bundled `/cd` disabled; see the extension README for the upstream replacement condition.
 Run `cd pi && node --test tests/workspace.test.mjs` for the isolated SDK regressions.
 
+## Linux sandboxes
+
+See [Pi sandboxes on Linux](sandbox/README.md) for an optional setup that keeps Pi on the host and runs shell and file tools in a project container.
+
 ## Background commands
 
 [`agent/extensions/background`](agent/extensions/background/README.md) provides same-execution bash
