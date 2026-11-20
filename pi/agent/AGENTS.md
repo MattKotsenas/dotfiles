@@ -14,6 +14,14 @@ falsify. Keep execution and write tools available for experiments; instruct the
 reviewer to leave the reviewed artifact and live user state untouched. Follow
 the review triggers and limits in `global.instructions.md`.
 
+## Pi sandbox on Linux
+
+If `sandbox_manage` is available, read `~/.config/pi-sandbox/OPERATIONS.md`
+before operating or troubleshooting the sandbox. Use SANDBOX for project
+commands and HOST for host administration. Only the user can switch modes.
+If a sandbox call fails, diagnose it without retrying the project command on
+the host.
+
 ## .NET CLI isolation
 
 When a command or helper sets a temporary `DOTNET_CLI_HOME`, set
