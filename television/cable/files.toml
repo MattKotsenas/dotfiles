@@ -1,0 +1,18 @@
+[metadata]
+name = "files"
+description = "Recursive file and directory navigation"
+requirements = ["fd", "bat", "eza"]
+
+[source]
+command = [
+  { name = "All files", run = "fd --type f --type d --hidden --no-ignore" },
+  { name = "Respect ignores", run = "fd --type f --type d --hidden" },
+]
+shell = "cmd"
+
+[preview]
+command = """& "$env:TELEVISION_CONFIG/Preview-Path.ps1" -Path '{replace:s/['‘’‚‛]/$0$0/g}'"""
+env = { BAT_THEME = "ansi" }
+
+[keybindings]
+shortcut = "f1"

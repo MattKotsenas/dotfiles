@@ -32,14 +32,8 @@ $env:POWERLINE_NERD_FONTS = '1'
 # Disable the "make the prompt red during parse error" because it conflicts with oh-my-posh
 Set-PSReadLineOption -PromptText ''
 
-# This function needs to be defined prior to the idle work, otherwise
-# `Push-Location` will be for the wrong runspace.
-function Invoke-PsFzfAltCCommandHandler
-{
-    param($Location)
-
-    Push-Location -Path $Location
-}
+# Define picker callbacks in the interactive runspace before OnIdle work.
+. (Join-Path (Split-Path $PROFILE) Television.ps1)
 
 function prompt {
     # oh-my-posh will override this prompt, however because we're loading it async we want to communicate that the
@@ -98,7 +92,7 @@ function prompt {
     {
         # This must be loaded _after_ omp, as zoxide hooks the prompt function
         New-Module -Name zoxide -ScriptBlock { Invoke-Expression (& { (zoxide init powershell | Out-String) }) } | Import-Module -Global
-        Set-Alias -Name cd -Value z -Option AllScope -Scope Global -Force
+        Set-Alias -Name cd -Value Push-Location -Option AllScope -Scope Global -Force
     },
     {
         # Shell integration: emit OSC 7 (cwd), OSC 133 state markers, and
@@ -109,14 +103,7 @@ function prompt {
         . (Join-Path (Split-Path $PROFILE) scripts Enable-OSC133Integration.ps1)
     },
     {
-        $Env:FZF_ALT_C_COMMAND = "fd --type dir --hidden --exclude .git"
-        $ENV:FZF_ALT_C_OPTS = "--preview 'eza --tree --color=always --icons=always {}'"
-        $Env:FZF_CTRL_T_OPTS = "--preview 'bat -n --color=always --line-range :500 {}'"
-
-        Set-PsFzfOption -PSReadlineChordProvider 'Ctrl+t' -PSReadlineChordReverseHistory 'Ctrl+r'
-        Set-PSReadLineKeyHandler -Key Tab -ScriptBlock { Invoke-FzfTabCompletion }
-        Set-PsFzfOption -TabExpansion
-        Set-PsFzfOption -AltCCommand ${function:Invoke-PsFzfAltCCommandHandler}
+        Enable-Television
     },
     {
         Import-Module -Name Microsoft.WinGet.CommandNotFound -Global

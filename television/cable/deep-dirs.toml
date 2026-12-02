@@ -1,0 +1,9 @@
+[metadata]
+name = "deep-dirs"
+description = "Match directory names below the current location"
+requirements = ["fd"]
+
+[source]
+command = 'if ($env:TV_DIRECTORY_QUERY) { fd --type d --hidden --no-ignore --color never --fixed-strings -- $env:TV_DIRECTORY_QUERY }'
+shell = "powershell"
+no_sort = true

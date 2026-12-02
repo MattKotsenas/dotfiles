@@ -41,6 +41,9 @@
     ~/.config/pay-respects: pay-respects/**
     ~/.config/eza: eza/**
     ~/.config/bat: bat/**
+    ~/.config/television:
+      path: television
+      glob: false
     ~/.config/komorebi:
       path: komorebi
       glob: false

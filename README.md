@@ -40,6 +40,11 @@ Supply these private files before installing with Dotbot.
 Check the selected identity with `git config --show-origin --get user.email`.
 Run the isolated configuration checks with `python -B tests/test_git_config.py`.
 
+### PowerShell
+
+Tab completion and history selection use Television. See [keys, limits, and
+rollback](television/README.md). Oh My Posh and posh-git remain unchanged.
+
 ### VS
 
 Captures extensions and keyboard shortcuts for Visual Studio.

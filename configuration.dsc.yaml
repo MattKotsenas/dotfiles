@@ -296,6 +296,14 @@ properties:
         version: '0.74.4'
     - resource: Microsoft.WinGet.DSC/WinGetPackage
       directives:
+        description: Install Television (shell fuzzy picker)
+        allowPrerelease: true
+      settings:
+        id: alexpasmantier.television
+        source: winget
+        version: '0.15.9'
+    - resource: Microsoft.WinGet.DSC/WinGetPackage
+      directives:
         description: Install eza (modern ls replacement)
         allowPrerelease: true
       settings:
@@ -499,16 +507,6 @@ properties:
       settings:
         Name: posh-git
         RequiredVersion: '1.1.0'
-        Repository: PSGallery
-        Ensure: Present
-        InstallationPolicy: Trusted
-    - resource: PowerShellGet/PSModule
-      directives:
-        description: Install PSFzf from PSGallery (fzf-powered tab completion)
-        allowPrerelease: true
-      settings:
-        Name: PSFzf
-        RequiredVersion: '2.7.12'
         Repository: PSGallery
         Ensure: Present
         InstallationPolicy: Trusted

@@ -1,0 +1,17 @@
+[metadata]
+name = "dirs"
+description = "Recursive directory navigation"
+requirements = ["fd", "eza"]
+
+[source]
+command = [
+  { name = "All directories", run = "fd --type d --hidden --no-ignore" },
+  { name = "Respect ignores", run = "fd --type d --hidden" },
+]
+shell = "cmd"
+
+[preview]
+command = """eza --tree --level=2 --all --color=always -- '{replace:s/['‘’‚‛]/$0$0/g}'"""
+
+[keybindings]
+shortcut = "f2"

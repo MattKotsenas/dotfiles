@@ -1,0 +1,11 @@
+[metadata]
+name = "z"
+description = "Ranked remembered directories"
+requirements = ["zoxide", "eza"]
+
+[source]
+command = "zoxide query --list --"
+shell = "cmd"
+
+[preview]
+command = """eza --tree --level=2 --all --color=always -- '{replace:s/['‘’‚‛]/$0$0/g}'"""

@@ -1,0 +1,6 @@
+default_channel = "files"
+history_size = 0
+shell = "powershell"
+
+[ui]
+theme = "catppuccin"
