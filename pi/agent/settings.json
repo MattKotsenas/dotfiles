@@ -9,7 +9,7 @@
   "codemode": {
     "mode": "only"
   },
-  "lastChangelogVersion": "1.5.2",
+  "lastChangelogVersion": "1.7.0",
   "packages": [
     "./extensions/powerline-chrome.ts",
     "./extensions/vim-navigation.ts",
@@ -25,7 +25,8 @@
       "no-side-effects": "No externally visible side effects, please. You may make local edits or run experiements, but do not cause effects visible outside this machine",
       "tuicr": "Open the changes in tuicr for review.",
       "comments": "I've left comments in tuicr. Read them, then let's discuss before making changes.",
-      "cr": "Please review this PR. Do not post comments or submit a review on the hosting service. Present your findings here so we can discuss them.\n\nPR: "
+      "cr": "Please review this PR. Do not post comments or submit a review on the hosting service. Present your findings here so we can discuss them.\n\nPR: ",
+      "resume": "(please resume)"
     }
   },
   "powerline": {
@@ -129,6 +130,7 @@
     "reserveTokens": 32768
   },
   "extensionChangelogVersions": {
-    "{\"source\":\"npm:pi-simple-snippets\",\"scope\":\"user\"}": "0.2.0"
+    "{\"source\":\"npm:pi-simple-snippets\",\"scope\":\"user\"}": "0.2.0",
+    "{\"source\":\"git:github.com/MattKotsenas/pi-powerline-footer@941a9ea6620e17e782f4c88c909e0e74d5c4d7af\",\"scope\":\"user\"}": "0.22.0"
   }
 }

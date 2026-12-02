@@ -67,7 +67,7 @@ properties:
       settings:
         id: EarendilWorks.pi
         source: winget
-        version: '1.6.1'
+        version: '1.7.0'
     - resource: Microsoft.WinGet.DSC/WinGetPackage
       id: install-volta
       directives:
