@@ -87,7 +87,6 @@ function prompt {
         } | Import-Module -Global
 
         oh-my-posh init pwsh --config (Join-Path (Split-Path $PROFILE) matt.omp.json) | Invoke-Expression
-        $Env:POSH_GIT_ENABLED = $true
     },
     {
         # This must be loaded _after_ omp, as zoxide hooks the prompt function
@@ -103,6 +102,10 @@ function prompt {
         . (Join-Path (Split-Path $PROFILE) scripts Enable-OSC133Integration.ps1)
     },
     {
+        Register-ArgumentCompleter -Native -CommandName git,git.exe -ScriptBlock {
+            param($wordToComplete, $commandAst, $cursorPosition)
+            Complete-Git -CommandAst $commandAst -CursorPosition $cursorPosition
+        }
         Enable-Television
     },
     {

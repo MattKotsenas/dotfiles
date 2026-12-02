@@ -43,7 +43,8 @@ Run the isolated configuration checks with `python -B tests/test_git_config.py`.
 ### PowerShell
 
 Tab completion and history selection use Television. See [keys, limits, and
-rollback](television/README.md). Oh My Posh and posh-git remain unchanged.
+rollback](television/README.md). The `git-completion` module supplies Git
+suggestions; Oh My Posh reads status directly from Git.
 
 ### VS
 

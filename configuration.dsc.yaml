@@ -502,11 +502,10 @@ properties:
           if ($LASTEXITCODE -ne 0) { throw "uv python install failed with exit code $LASTEXITCODE" }
     - resource: PowerShellGet/PSModule
       directives:
-        description: Install posh-git from PSGallery (git tab completion + status)
-        allowPrerelease: true
+        description: Install git-completion from PSGallery (Git tab completion)
       settings:
-        Name: posh-git
-        RequiredVersion: '1.1.0'
+        Name: git-completion
+        RequiredVersion: '2.1.0'
         Repository: PSGallery
         Ensure: Present
         InstallationPolicy: Trusted

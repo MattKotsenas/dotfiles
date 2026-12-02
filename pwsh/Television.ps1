@@ -34,14 +34,8 @@ function Get-TvPathSource {
     if (-not $info -or (-not $Files -and $info.Name -in 'Set-Location','Push-Location')) { return }
     $word = if ($argument) { $argument.Value } else { '' }
     $elements = @($command.CommandElements)
-    if ($info.CommandType -eq 'Application' -and $info.Name -match '^git(\.exe)?$') {
-        if ($elements.Count -ge 2 -and $elements[1].Extent.Text -eq 'branch') { return }
-        if ($elements.Count -ge 2 -and $elements[1].Extent.Text -in 'switch','checkout' -and
-            $start -gt $elements[1].Extent.EndOffset -and -not $word.StartsWith('-') -and
-            -not @($elements | Where-Object { $_.Extent.StartOffset -gt $elements[1].Extent.EndOffset -and $_.Extent.EndOffset -le $start }).Count) {
-            return [pscustomobject]@{ Channel='git-branch'; Root=$PWD.ProviderPath; Prefix=''; Query=$word; Start=$start; Length=$length; Directory=$false }
-        }
-    }
+    # Git's completer also owns its file candidates. Ctrl+T still explicitly requests files.
+    if (-not $Files -and $info.CommandType -eq 'Application' -and $info.Name -match '^git(\.exe)?$') { return }
     if ($command.Redirections.Count -or
         @($Completion.CompletionMatches | Where-Object ResultType -NotIn ProviderItem,ProviderContainer).Count) { return }
     $navigation = $info.Name -in 'Set-Location','Push-Location','__zoxide_z'
@@ -120,12 +114,10 @@ function Get-TvCompletionEdit {
         $selection = @(& $PickPath $source.Channel $source.Root $source.Query)
         if (-not $selection.Count) { return $unchanged }
         if ($selection.Count -ne 1 -or $selection[0] -isnot [string]) { throw 'Choose one entry.' }
-        if ($source.Channel -ne 'git-branch') {
-            $target = [IO.Path]::Combine($source.Root, $selection[0])
-            $directory = [IO.Directory]::Exists($target)
-            if (-not $directory -and
-                ($source.Directory -or -not [IO.File]::Exists($target))) { throw 'TV did not return an existing path.' }
-        }
+        $target = [IO.Path]::Combine($source.Root, $selection[0])
+        $directory = [IO.Directory]::Exists($target)
+        if (-not $directory -and
+            ($source.Directory -or -not [IO.File]::Exists($target))) { throw 'TV did not return an existing path.' }
         $insert = "'" + (($source.Prefix + $selection[0]) -replace "['\u2018-\u201b]", '$0$0') + "'"
         if ($source.Channel -eq 'deep-dirs') { $insert = "-LiteralPath $insert" }
         $start=$source.Start; $length=$source.Length
