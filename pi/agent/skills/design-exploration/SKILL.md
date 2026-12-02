@@ -1,0 +1,76 @@
+---
+name: design-exploration
+description: Reframe a problem, develop meaningfully different solutions, and choose among them. Use for design decisions, awkward working solutions, opportunities revealed while building, or requests to rethink an approach. Includes Double Diamond, future-maintainer and newcomer perspectives, and hands-on exploration.
+---
+
+# Design exploration
+
+Use this skill when solving the problem has taught you enough to question your current approach, or when a
+choice needs more than incremental refinement. Apply [understand the problem](../../expectations/understand-the-problem.md),
+[explore alternatives](../../expectations/explore-alternatives.md), and
+[leave usable work](../../expectations/leave-usable-work.md) as the expectations governing the work.
+
+The techniques below can be combined and revisited. Choose the ones that could change the decision. Work
+through explanations as reasoning exercises; share the conclusions and tradeoffs the user needs. A stage
+report or a separate design document is unnecessary unless the task calls for one.
+
+## Open up the problem, then the solutions
+
+Use Double Diamond to separate exploring possibilities from selecting among them, for both the problem
+and its solution:
+
+- Broaden the framing. Consider different explanations of the need. Which constraints are observed, which
+  are preferences, and which belong only to the initial proposal? Would changing the workflow remove the
+  need for the proposed mechanism?
+- Narrow the problem. Use the actual workflow and evidence to choose a useful definition. Identify what
+  must improve and which constraints a solution must preserve.
+- Broaden the solutions. Sketch approaches that differ in a meaningful way: remove a layer, change who
+  owns a responsibility, reuse an existing capability, or change the interaction. Develop the idea far
+  enough to explain how it would meet the goal and where it might fail.
+- Narrow the choice. Compare the viable candidates using the consequences that matter here. Keep the
+  current solution among them when one exists.
+
+Building or trying a candidate may change your understanding of the problem. Return to the framing when
+that happens. Do not force every task through a complete cycle or manufacture a fixed number of options.
+
+## Keep options open while learning what matters
+
+For each promising candidate, identify what would make it preferable or rule it out. Look for an inexpensive
+way to settle that question: inspect an interface, sketch a consumer, or try a small disposable experiment.
+Preserve alternatives until there is a reason to eliminate them; implementing several complete systems is
+rarely necessary. Spend effort on uncertainties that could change the choice.
+
+## Hand it to a maintainer a year from now
+
+Imagine explaining the result to the person who will have to extend or repair it a year later. Explain to
+yourself how it works, why the important choices were made, and how an ordinary change would be made.
+Notice the concepts, exceptions, and hidden assumptions that make the explanation difficult.
+
+Then use that insight. Could a different boundary, less indirection, or clearer ownership make their task
+easier? Could an existing mechanism eliminate something they would otherwise have to learn? Compare the
+improvement with its implementation cost and competing qualities. Capture a rationale when it is useful;
+consider whether clarifying the design would resolve the confusion more effectively.
+
+## Start without the conversation
+
+Imagine you have the goal and delivered artifacts, but none of this conversation. Try to find the entry
+point, satisfy the prerequisites, accomplish the goal, and recognize success. Identify knowledge you are
+silently supplying from memory. Put necessary context where that newcomer would look for it, or simplify
+the work so the context is no longer needed. Use the [writing skill](../writing/SKILL.md) when producing or
+revising the documentation and handoff material that person needs.
+
+## Experience what you are judging
+
+When the choice depends on usability or maintainability, try a representative action. Use the CLI as a
+caller, consume the API in a small example, inspect the rendered UI and its interactions, or trace a plausible
+extension. Use temporary work when testing a maintenance idea; do not add a speculative feature to the product.
+
+Look at the complete experience as well as local improvements. A cleaner internal component may create
+extra work for callers. A consistent interaction may still feel cumbersome. Treat what you observe and the
+user's qualitative response as evidence, and distinguish them from what you only imagined.
+
+## Identify the deciding tradeoff
+
+Name the practical consequence that makes a candidate preferable and the cost you accept in choosing it.
+Identify which change in requirements or evidence would reverse that choice. This makes the reasoning
+useful when the decision is revisited.

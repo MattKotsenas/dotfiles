@@ -119,6 +119,9 @@ blocked.
 
 ## Self-Review Before Completion
 
+Apply [explore alternatives](~/.pi/agent/expectations/explore-alternatives.md). Scale the effort to the task,
+uncertainty, and consequences.
+
 Before committing or handing back a coherent unit of work, check the goal, preserved contracts, deterministic
 verification, simplicity, and implementation fit yourself. When tests are part of the change, apply the
 [test contract review](~/.copilot/instructions/testing.instructions.md#review-test-contracts).

@@ -18,6 +18,12 @@ Compare existing capabilities and workarounds with the proposed change, includin
 make to adopt it. Explain which part of their workflow improves, what costs remain, and why the recommended
 approach is worth those costs.
 
+Revisit the framing when implementation, use, or explanation reveals something your initial understanding
+missed. Distinguish real constraints from assumptions carried over from previous approaches or solutions.
+Ask whether a different definition of the problem would better serve the goal or eliminate work. When an
+explanation exposes a missing action that matters to the task, follow through within scope rather than leaving
+it as a possible follow-up.
+
 Stop when the evidence settles the decision. When necessary evidence is unavailable, identify what is missing
 and qualify the recommendation. Explain the workflow and the reason for the change in plain language, with
 sources for consequential claims.
