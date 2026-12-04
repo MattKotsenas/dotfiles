@@ -88,6 +88,13 @@
     description: Setting EDITOR=nvim (User scope)
     stdout: true
     stderr: true
+  - command: >-
+      pwsh -NoProfile -Command "if ((Get-Command rex.com -CommandType Application -ErrorAction SilentlyContinue) -and
+      (Get-Command pi -CommandType Application -ErrorAction SilentlyContinue)) {
+      rex.com --autostart=false skill setup --agent pi; exit $LASTEXITCODE }"
+    description: Installing the Rex skill when Rex and Pi are available
+    stdout: true
+    stderr: true
   - command: pwsh -NoProfile -File edge/extensions.ps1
     description: Verifying Edge extensions
     stdout: true
