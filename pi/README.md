@@ -14,6 +14,21 @@ handoff, structured background-job results, bounded waits, run-owned cancellatio
 It is maintained directly in dotfiles. File capture is the default; memory capture is optional.
 Run `cd pi && npm run test:background` for its SDK/process and pure-state checks.
 
+## Scratchpad
+
+[`agent/extensions/scratchpad.ts`](agent/extensions/scratchpad.ts) gives the agent a place for
+named working notes or data it expects to read or update later. In codemode, call
+`tools.scratchpad` with `list`, `read`, `write`, or `delete`. Writes replace the whole text
+item, up to 64 KiB. Read, transform, and write an item in the same script. Keep writes to the
+same item sequential. Each successful write or delete takes effect immediately, even if a later
+step in the script fails.
+
+Items follow the active conversation branch and survive compaction and resume. Deleting an item
+removes it from the active view; its old contents remain in the session log. Keep secrets out.
+Use ordinary files for build outputs, logs, or programs that need a file path.
+
+Run `cd pi && node --test tests/scratchpad.test.mjs` to check codemode composition and branch restore.
+
 ## Cost
 
 [`agent/extensions/cost`](agent/extensions/cost/README.md) provides `/cost`,
