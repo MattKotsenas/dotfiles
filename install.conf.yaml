@@ -67,6 +67,8 @@
     ~/.copilot/preferences.yaml: copilot/preferences.yaml
     ~/.copilot/measure-twice/config.json: copilot/measure-twice/config.json
     $LOCALAPPDATA/nvim: nvim/**
+    $APPDATA/yazi/config/yazi.toml: yazi/yazi.toml
+    $APPDATA/yazi/config/theme.toml: yazi/theme.toml
     $APPDATA/tuicr/config.toml: tuicr/config.toml
     # Replace the regular file created on machines where pstop already ran.
     $APPDATA/pstop/pstoprc:
@@ -93,6 +95,10 @@
       (Get-Command pi -CommandType Application -ErrorAction SilentlyContinue)) {
       rex.com --autostart=false skill setup --agent pi; exit $LASTEXITCODE }"
     description: Installing the Rex skill when Rex and Pi are available
+    stdout: true
+    stderr: true
+  - command: pwsh -NoProfile -File yazi/Set-FileOne.ps1
+    description: Configuring Yazi MIME detection
     stdout: true
     stderr: true
   - command: pwsh -NoProfile -File edge/extensions.ps1

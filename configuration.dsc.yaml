@@ -304,6 +304,14 @@ properties:
         version: '0.15.9'
     - resource: Microsoft.WinGet.DSC/WinGetPackage
       directives:
+        description: Install Yazi (terminal file manager)
+        allowPrerelease: true
+      settings:
+        id: sxyazi.yazi
+        source: winget
+        version: '26.9.1'
+    - resource: Microsoft.WinGet.DSC/WinGetPackage
+      directives:
         description: Install eza (modern ls replacement)
         allowPrerelease: true
       settings:

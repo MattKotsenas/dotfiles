@@ -34,6 +34,7 @@ Set-PSReadLineOption -PromptText ''
 
 # Define picker callbacks in the interactive runspace before OnIdle work.
 . (Join-Path (Split-Path $PROFILE) Television.ps1)
+. (Join-Path (Split-Path $PROFILE) Yazi.ps1)
 
 function prompt {
     # oh-my-posh will override this prompt, however because we're loading it async we want to communicate that the
