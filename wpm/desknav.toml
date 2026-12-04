@@ -1,0 +1,16 @@
+[Unit]
+Name = "desknav"
+Description = "Keyboard-first desktop navigation and automation"
+Requires = ["komorebi"]
+
+[Service]
+Kind = "Simple"
+Autostart = true
+Restart = "OnFailure"
+RestartSec = 2
+
+[Service.ExecStart]
+Executable = "$USERPROFILE/.config/desknav/bin/Desknav.App.exe"
+
+[Service.Healthcheck.Process]
+DelaySec = 2

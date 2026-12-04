@@ -23,6 +23,30 @@ git submodule update --init --recursive
 
 ## Per tool notes
 
+### Desknav
+
+Desknav handles desktop shortcuts, pointer control, and hints. Komorebi
+continues to manage windows. Get a checkout of [Desknav](https://github.com/MattKotsenas/desknav)
+and install the SDK version in its `global.json`. From the Desknav checkout
+root, run:
+
+```pwsh
+dotnet publish src/Desknav.App -c Release -o "$HOME/.config/desknav/bin"
+```
+
+Install the [.NET 10 Windows Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0)
+if it isn't already present. Dotbot links the WPM unit. Run `wpmctl reload`
+in your interactive session, then `wpmctl start desknav`. Tap and release
+Caps Lock, then press `/` to open the keymap. Tap Caps Lock, press Space,
+then hold `l` to test pointer mode. Escape returns to typing.
+
+When migrating an existing machine, stop `kanata`, `mousemaster`, and
+`event-listeners` before starting Desknav. Remove their old `.toml` files
+and `mousemaster-hook-ready.ps1` from the directory printed by `wpmctl units`.
+WPM shows the stopped units until the daemon next starts. The old binaries
+can stay installed. If you want the sound shortcuts, put `hiyo.wav` and
+`horns.wav` in `%LOCALAPPDATA%\Desknav\Sounds`.
+
 ### Git
 
 Configure HTTPS credentials in your global Git config for each authenticated host:

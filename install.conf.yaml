@@ -48,9 +48,6 @@
       path: komorebi
       glob: false
     $LOCALAPPDATA/Packages/Microsoft.WindowsTerminal_8wekyb3d8bbwe/LocalState/settings.json: wt/settings.json
-    ~/.config/keyboard:
-      path: keyboard
-      glob: false
     ~/.psmux.conf: psmux/.psmux.conf
     ~/.wslconfig: wsl/.wslconfig
     ~/.psmux/strategies:
@@ -61,8 +58,6 @@
       glob: false
     ~/.pi/agent: pi/agent/**
     ~/.config/wpm: wpm/**
-    ~/.config/kanata: kanata/**
-    ~/.config/mousemaster: mousemaster/**
     ~/.copilot/instructions: copilot/instructions/**
     ~/.copilot/preferences.yaml: copilot/preferences.yaml
     ~/.copilot/measure-twice/config.json: copilot/measure-twice/config.json
