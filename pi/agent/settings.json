@@ -25,7 +25,7 @@
       "no-side-effects": "No externally visible side effects, please. You may make local edits or run experiements, but do not cause effects visible outside this machine",
       "tuicr": "Open the changes in tuicr for review.",
       "comments": "I've left comments in tuicr. Read them, then let's discuss before making changes.",
-      "cr": "Please review this PR. Do not post comments or submit a review on the hosting service. Present your findings here so we can discuss them.\n\nPR: ",
+      "cr": "Please review this PR. Ensure the PR is not only internally consistent, but a _good idea_ from the project's own perspective. Do not post comments or submit a review on the hosting service. Present your findings here so we can discuss them.\n\nPR: ",
       "resume": "(please resume)"
     }
   },
