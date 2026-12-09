@@ -65,6 +65,7 @@
     $APPDATA/yazi/config/yazi.toml: yazi/yazi.toml
     $APPDATA/yazi/config/theme.toml: yazi/theme.toml
     $APPDATA/tuicr/config.toml: tuicr/config.toml
+    $APPDATA/rex/init.lua: rex/init.lua
     # Replace the regular file created on machines where pstop already ran.
     $APPDATA/pstop/pstoprc:
       path: pstop/pstoprc
