@@ -1,5 +1,5 @@
 {
-  "defaultModel": "gpt-6.2-sol",
+  "defaultModel": "gemini-4-neon",
   "defaultProvider": "github-copilot",
   "defaultThinkingLevel": "medium",
   "cacheWarming": "idle",
@@ -119,6 +119,7 @@
   "theme": "catppuccin-mocha",
   "hideThinkingBlock": true,
   "enabledModels": [
+    "github-copilot/gemini-4-neon",
     "github-copilot/gpt-6.2-sol",
     "openai/gpt-6.2-sol",
     "github-copilot/mai-code-2",
