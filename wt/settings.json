@@ -122,21 +122,6 @@
                 "background": "#0C0C0C",
                 "backgroundImage": null,
                 "colorScheme": "Catppuccin Mocha",
-                "commandline": "psmux new-session -A -s main",
-                "font": 
-                {
-                    "face": "MesloLGM Nerd Font"
-                },
-                "guid": "{d4c9a5b2-8f3e-4a1d-b7c6-2e5f09a83d71}",
-                "hidden": false,
-                "name": "psmux",
-                "startingDirectory": "%PROJECTS_PATH%"
-            },
-            {
-                "adjustIndistinguishableColors": "indexed",
-                "background": "#0C0C0C",
-                "backgroundImage": null,
-                "colorScheme": "Catppuccin Mocha",
                 "font": 
                 {
                     "face": "MesloLGM Nerd Font"

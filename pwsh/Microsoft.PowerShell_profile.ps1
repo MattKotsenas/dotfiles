@@ -18,13 +18,6 @@ if ($env:SSH_CONNECTION -and !$env:SSH_TTY) {
 # Send clipboard text to attached clients even without SSH detection.
 # https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/environment-variables.md#pi-process-configuration
 $env:PI_CLIPBOARD_OSC52 = '1'
-# https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/terminal-setup.md#program-status
-# TODO: Remove when automatic detection passes through psmux's default ConPTY.
-# https://github.com/microsoft/terminal/pull/17510
-# https://github.com/microsoft/terminal/pull/17741
-if ($env:PSMUX_SESSION) {
-    $env:PI_PROGRAM_STATUS = '1'
-}
 # TODO: Remove after upgrading pi-powerline-footer to detect Nerd Fonts in Windows Terminal/psmux.
 # https://github.com/nicobailon/pi-powerline-footer/blob/9ed2915d49db81354e516540c9ef49354992cf4f/icons.ts#L166-L179
 $env:POWERLINE_NERD_FONTS = '1'
@@ -95,14 +88,6 @@ function prompt {
         Set-Alias -Name cd -Value Push-Location -Option AllScope -Scope Global -Force
     },
     {
-        # Shell integration: emit OSC 7 (cwd), OSC 133 state markers, and
-        # OSC 133;C;cmdline_url= (kitty-style command identity) for terminal
-        # multiplexers and terminals that consume shell-integration signals.
-        # Loaded after omp + zoxide so the prompt wrapper wraps the final
-        # composed prompt. See script docblock for details.
-        . (Join-Path (Split-Path $PROFILE) scripts Enable-OSC133Integration.ps1)
-    },
-    {
         Register-ArgumentCompleter -Native -CommandName git,git.exe -ScriptBlock {
             param($wordToComplete, $commandAst, $cursorPosition)
             Complete-Git -CommandAst $commandAst -CursorPosition $cursorPosition
@@ -134,19 +119,13 @@ function prompt {
     }
 )
 
-if ($env:PSMUX_SESSION) {
-    # psmux pre-warms the pane, so load synchronously; the pane is fully ready before the user interacts.
-    while ($__initQueue.Count -gt 0) { & $__initQueue.Dequeue() }
-    Remove-Variable -Name '__initQueue' -Scope Global -Force
-} else {
-    # No psmux, so load asynchronously to allow typing interleaved with initialization.
-    Register-EngineEvent -SourceIdentifier PowerShell.OnIdle -SupportEvent -Action {
-        if ($__initQueue.Count -gt 0) {
-            & $__initQueue.Dequeue()
-        } else {
-            Unregister-Event -SubscriptionId $EventSubscriber.SubscriptionId -Force
-            Remove-Variable -Name '__initQueue' -Scope Global -Force
-            [Microsoft.PowerShell.PSConsoleReadLine]::InvokePrompt()
-        }
+# Load asynchronously to allow typing interleaved with initialization.
+Register-EngineEvent -SourceIdentifier PowerShell.OnIdle -SupportEvent -Action {
+    if ($__initQueue.Count -gt 0) {
+        & $__initQueue.Dequeue()
+    } else {
+        Unregister-Event -SubscriptionId $EventSubscriber.SubscriptionId -Force
+        Remove-Variable -Name '__initQueue' -Scope Global -Force
+        [Microsoft.PowerShell.PSConsoleReadLine]::InvokePrompt()
     }
 }

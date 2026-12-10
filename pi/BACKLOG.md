@@ -2,14 +2,6 @@
 
 Capture workflow papercuts here without interrupting the current task. Entries are candidates, not commitments; pick one up deliberately and remove it when resolved.
 
-## Program status via OSC 7501
-
-Add support for [Program Status (OSC 7501)](https://mitchellh.com/writing/program-status-osc7501) to Pi. Prefer installing an existing extension if someone builds one; otherwise build support as a Pi extension.
-
-Use the emitted status to drive status indicators in psmux, likely through a plugin rather than psmux core. Evaluate available support on both sides before implementing.
-
-Acceptance: Pi's program status reaches psmux and updates the corresponding pane's status indicator through the chosen integration.
-
 ## Relocate a conversation into its worktree
 
 Moving a task from a repository's bare root into a Grove worktree should keep the conversation and make Pi's displayed directory, relative tool paths, and project context agree. The installed `@firstpick/pi-extension-cd` forks the session, leaving another copy of its history behind.

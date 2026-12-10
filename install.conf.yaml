@@ -16,8 +16,6 @@
       recursive: true
     ~/.pi:
       recursive: true
-    ~/.psmux:
-      recursive: true
     ~/.copilot/instructions:
       recursive: true
     ~/.copilot/agents:
@@ -48,14 +46,7 @@
       path: komorebi
       glob: false
     $LOCALAPPDATA/Packages/Microsoft.WindowsTerminal_8wekyb3d8bbwe/LocalState/settings.json: wt/settings.json
-    ~/.psmux.conf: psmux/.psmux.conf
     ~/.wslconfig: wsl/.wslconfig
-    ~/.psmux/strategies:
-      path: psmux/strategies
-      glob: false
-    ~/.psmux/scripts:
-      path: psmux/scripts
-      glob: false
     ~/.pi/agent: pi/agent/**
     ~/.config/wpm: wpm/**
     ~/.copilot/instructions: copilot/instructions/**
