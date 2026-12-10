@@ -37,8 +37,9 @@ persistent checkpoints, explicit footer baselines, and tangent cost isolation.
 ## Tangent
 
 After the parent finishes, `/tangent [name]` forks the current branch into a
-side-by-side tmux/psmux pane and waits for input there, leaving the parent's
-conversation and position untouched. The session name defaults to `tangent`.
+side-by-side Rex pane (or tmux/psmux pane when `REX_BLOCK` is not set) and
+waits for input there, leaving the parent's conversation and position
+untouched. The session name defaults to `tangent`.
 Run `/tree` in the child to explore an earlier point. With the default bindings,
 Ctrl-b then `z` toggles pane zoom; Ctrl-b then `!` promotes the pane to a window.
 

@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdir, mkdtemp, readFile, readdir, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
+import { fauxAssistantMessage, fauxProvider, fauxToolCall, InMemoryCredentialStore } from "@earendil-works/pi-ai";
 import {
   createAgentSession,
   createCodemodeExtension,
@@ -12,15 +13,15 @@ import {
   SessionManager,
   SettingsManager,
 } from "@earendil-works/pi-coding-agent";
-import { fauxAssistantMessage, fauxProvider, fauxToolCall, InMemoryCredentialStore } from "@earendil-works/pi-ai";
-import tangent, { launchCommand } from "../agent/extensions/tangent.ts";
 import { project } from "../agent/extensions/cost/ledger.ts";
 import { COST_ENTRY, checkpointRecord, costRecord, footerRecord } from "../agent/extensions/cost/model.ts";
+import tangent, { launchCommand } from "../agent/extensions/tangent.ts";
 
 async function fixture(t) {
   const root = await mkdtemp(join(tmpdir(), "pi-tangent-"));
   t.after(() => rm(root, { recursive: true, force: true }));
-  const saved = { TMUX: process.env.TMUX, TMUX_PANE: process.env.TMUX_PANE };
+  const saved = { REX_BLOCK: process.env.REX_BLOCK, TMUX: process.env.TMUX, TMUX_PANE: process.env.TMUX_PANE };
+  delete process.env.REX_BLOCK;
   process.env.TMUX = "/tmp/test-server,123,0";
   process.env.TMUX_PANE = "%42";
   t.after(() => {
@@ -237,6 +238,33 @@ test("waits for idle before reading the branch or launching anything", async (t)
   await pending;
   assert.equal(f.calls.length, 1);
   assert(commandText(f.calls[0].at(-1)).includes("tangent"));
+});
+
+test("prefers Rex split when REX_BLOCK is set even if tmux variables are present", async (t) => {
+  const f = await fixture(t);
+  process.env.REX_BLOCK = "block:01a25c5d-c603-70c7-82ac-e085745c0d69";
+  const rexCalls = [];
+  f.pi.exec = async (command, args) => {
+    rexCalls.push({ command, args });
+    return { code: 0, stdout: "", stderr: "", killed: false };
+  };
+  await f.run("An O'Brien  tangent 日本語");
+  assert.equal(rexCalls.length, 1);
+  assert.equal(rexCalls[0].command, process.platform === "win32" ? "rex.com" : "rex");
+  const args = rexCalls[0].args;
+  assert.deepEqual(args.slice(0, 7), [
+    "--autostart=false",
+    "split",
+    "-b",
+    "block:01a25c5d-c603-70c7-82ac-e085745c0d69",
+    "--split=right",
+    "-c",
+    f.root,
+  ]);
+  assert.equal(args[7], "--env");
+  assert(args[8].startsWith("PI_CODING_AGENT_DIR="));
+  assert.deepEqual(args.slice(9, 12), ["--shell=none", "--", "pi"]);
+  assert.equal(args[args.indexOf("--name") + 1], "An O'Brien  tangent 日本語");
 });
 
 for (const invalid of ["not-tui", "no-tmux", "no-pane", "ephemeral", "empty"]) {

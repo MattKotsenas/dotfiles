@@ -1,5 +1,5 @@
 import { rmSync } from "node:fs";
-import { getAgentDir, SessionManager, type ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import { type ExtensionAPI, getAgentDir, SessionManager } from "@earendil-works/pi-coding-agent";
 import { COST_ENTRY, checkpointRecord, footerRecord } from "./cost/model.ts";
 
 export function launchCommand(args: string[], agentDir: string, platform = process.platform): string {
@@ -15,14 +15,20 @@ export function launchCommand(args: string[], agentDir: string, platform = proce
 
 export default function (pi: ExtensionAPI) {
   pi.registerCommand("tangent", {
-    description: "Fork this conversation into a side-by-side tmux/psmux pane: /tangent [name]",
+    description: "Fork this conversation into a side-by-side multiplexer pane: /tangent [name]",
     handler: async (name, ctx) => {
       let fork: string | undefined;
       try {
+        const rexBlock = process.env.REX_BLOCK?.trim();
         const pane = process.env.TMUX_PANE;
         const socket = /^(.*),[^,]+,[^,]+$/.exec(process.env.TMUX ?? "")?.[1];
-        if (ctx.mode !== "tui" || !socket || !pane) {
-          throw new Error("/tangent requires interactive Pi inside tmux or psmux.");
+        const target = rexBlock
+          ? { kind: "rex" as const, block: rexBlock }
+          : socket && pane
+            ? { kind: "tmux" as const, socket, pane }
+            : null;
+        if (ctx.mode !== "tui" || !target) {
+          throw new Error("/tangent requires interactive Pi inside Rex or tmux.");
         }
         await ctx.waitForIdle();
         const source = ctx.sessionManager.getSessionFile();
@@ -40,11 +46,42 @@ export default function (pi: ExtensionAPI) {
         const args = ["--session", fork, "--session-dir", directory, "--name", label];
         if (ctx.model) args.push("--provider", ctx.model.provider, "--model", ctx.model.id);
         args.push("--thinking", pi.getThinkingLevel());
-        const opened = await pi.exec(
-          "tmux",
-          ["-S", socket, "split-window", "-h", "-t", pane, "-c", ctx.cwd, launchCommand(args, getAgentDir())],
-          { timeout: 10000 },
-        );
+        const opened =
+          target.kind === "rex"
+            ? await pi.exec(
+                process.platform === "win32" ? "rex.com" : "rex",
+                [
+                  "--autostart=false",
+                  "split",
+                  "-b",
+                  target.block,
+                  "--split=right",
+                  "-c",
+                  ctx.cwd,
+                  "--env",
+                  `PI_CODING_AGENT_DIR=${getAgentDir()}`,
+                  "--shell=none",
+                  "--",
+                  "pi",
+                  ...args,
+                ],
+                { timeout: 10000 },
+              )
+            : await pi.exec(
+                "tmux",
+                [
+                  "-S",
+                  target.socket,
+                  "split-window",
+                  "-h",
+                  "-t",
+                  target.pane,
+                  "-c",
+                  ctx.cwd,
+                  launchCommand(args, getAgentDir()),
+                ],
+                { timeout: 10000 },
+              );
         if (opened.code !== 0 || opened.killed) throw new Error(opened.stderr || "Could not open the tangent pane.");
         fork = undefined;
         ctx.ui.notify(`Opened tangent: ${label}`, "info");
