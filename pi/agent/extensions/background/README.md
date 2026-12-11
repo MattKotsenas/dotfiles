@@ -47,7 +47,7 @@ selectively. The original MIT copyright and permission notice is preserved in [L
 
 From `pi/`, run `npm run check` for the integrated checks or `npm run test:background` for the background
 suite. `npm run test:background-state` enforces 100% line, branch, and function coverage of the pure
-state machine. SDK/process tests use Pi 1.5.2 with a synthetic provider and disposable state; they
+state machine. SDK/process tests use the pinned Pi SDK from `pi/package.json` with a synthetic provider and disposable state; they
 exercise both stores through direct tools and codemode. On Windows they use Git Bash at
 `C:/Program Files/Git/bin/bash.exe`; set `PI_BACKGROUND_TEST_SHELL` to test another Bash installation.
 Physical TUI/Escape interaction and universal descendant containment are not qualified by these tests.

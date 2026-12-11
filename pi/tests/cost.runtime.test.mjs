@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { mkdtemp, mkdir, rm } from "node:fs/promises";
 import { Socket } from "node:net";
 import { tmpdir } from "node:os";
@@ -39,6 +40,9 @@ const snapshot = (session, rangeId) =>
   );
 const custom = (session, content) =>
   session.sendCustomMessage({ customType: "cost-test", content, display: false }, { triggerTurn: true });
+const pinnedPiVersion = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).devDependencies[
+  "@earendil-works/pi-coding-agent"
+];
 
 // Only the provider and terminal are fake. Pi owns preparation, retries, queues,
 // compaction, session persistence, event dispatch, and turn settlement.
@@ -46,7 +50,7 @@ async function fixture(
   t,
   { mode = "print", settings = {}, controls = () => {}, manager, persisted = false, oauth = false } = {},
 ) {
-  assert.equal(version, "1.5.2", "these lifecycle contracts are pinned to SDK 1.5.2");
+  assert.equal(version, pinnedPiVersion, `these lifecycle contracts are pinned to SDK ${pinnedPiVersion}`);
   const root = await mkdtemp(join(tmpdir(), "pi-cost-runtime-"));
   const agentDir = join(root, "agent");
   await mkdir(agentDir);

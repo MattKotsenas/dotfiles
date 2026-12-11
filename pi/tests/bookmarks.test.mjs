@@ -547,7 +547,10 @@ test("fresh CLI discovery captures positive and negative examples without a mode
     );
     run.child.stdin.end();
     const { stdout, stderr } = await run;
-    assert.equal(stderr, "");
+    assert.match(
+      stderr,
+      /^Warning: No models available\. Use \/login to log into a provider via OAuth or API key\. See:\n {2}[^\n]+\/docs\/providers\.md\n {2}[^\n]+\/docs\/models\.md\n$/,
+    );
     assert.equal(stdout.trim(), "A durable example for later review.");
     assert.equal((await f.records()).length, kind === "more" ? 1 : 2);
   }

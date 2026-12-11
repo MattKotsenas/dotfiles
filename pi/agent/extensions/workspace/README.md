@@ -33,7 +33,7 @@ Run the isolated SDK regression tests from `pi/`:
 node --test tests/workspace.test.mjs
 ```
 
-The tests use disposable synthetic sessions and the repository's Pi SDK 1.5.2.
+The tests use disposable synthetic sessions and the repository's pinned Pi SDK (`pi/package.json`).
 They block network and model requests and do not load the footer. From the
 dotfiles root, check the installed footer's render seam, package discovery, and
 Vim navigation:

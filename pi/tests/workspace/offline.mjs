@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import dgram from "node:dgram";
+import { readFileSync } from "node:fs";
 import dns from "node:dns";
 import http from "node:http";
 import http2 from "node:http2";
@@ -44,8 +45,10 @@ dns.lookup = dns.resolve = dns.promises.lookup = dns.promises.resolve = denyNetw
 dgram.createSocket = http2.connect = denyNetwork;
 syncBuiltinESMExports();
 
+const pinnedPiVersion = JSON.parse(readFileSync(new URL("../../package.json", import.meta.url), "utf8"))
+  .devDependencies["@earendil-works/pi-coding-agent"];
 export const sdk = await import("@earendil-works/pi-coding-agent");
-assert.equal(sdk.VERSION, "1.5.2");
+assert.equal(sdk.VERSION, pinnedPiVersion);
 export const { SessionManager: SM } = sdk;
 const { createProvider } = await import("@earendil-works/pi-ai/models");
 export const agentDir = join(root, "agent");

@@ -104,7 +104,7 @@ exit, or a completed parent tree switch. Canceled navigation preserves them.
 
 ## Authentication and compatibility
 
-The adapter supports **Pi 1.5.2**, **Pi 1.6.1**, and **Pi 1.7.0** and checks the private SDK layout before use.
+The adapter supports the pinned Pi version checked by `auth.ts` and verifies the private SDK layout before use.
 Children share the parent's live credential store and use its API-key and OAuth
 methods. Temporary overrides and account changes reach existing children. Parent
 authentication failures stop child requests. Shared login and refresh writes reach
@@ -133,9 +133,9 @@ npm run check
 ```
 
 `check` runs Biome linting and format verification, strict TypeScript checking, and
-tests against the pinned Pi 1.5.2 SDK. `npm run format` applies formatting.
+tests against the pinned Pi SDK in `pi/package.json`. `npm run format` applies formatting.
 
-Set `PI_SDK_ROOT` to another Pi 1.5.2 package directory to run the delegation tests
+Set `PI_SDK_ROOT` to another matching Pi package directory to run the delegation tests
 against that installation instead:
 
 ```sh

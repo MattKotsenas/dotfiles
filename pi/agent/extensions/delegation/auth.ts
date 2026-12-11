@@ -23,14 +23,14 @@ interface RuntimeInternals extends CompositionInputs {
 
 function unsupported(): never {
   throw new Error(
-    `Delegation auth requires a tested Pi 1.5.2, 1.6.1, or 1.7.0 layout and a fresh, separate child runtime (running ${VERSION})`,
+    `Delegation auth requires the tested Pi 1.7.0 layout and a fresh, separate child runtime (running ${VERSION})`,
   );
 }
 
 function privateFields(owner: ModelRegistry): RegistryInternals;
 function privateFields(owner: ModelRuntime): RuntimeInternals;
 function privateFields(owner: ModelRegistry | ModelRuntime): RegistryInternals | RuntimeInternals {
-  if (VERSION !== "1.5.2" && VERSION !== "1.6.1" && VERSION !== "1.7.0") unsupported();
+  if (VERSION !== "1.7.0") unsupported();
   if (owner instanceof ModelRegistry) {
     const fields = owner as unknown as RegistryInternals;
     if (!(fields.runtime instanceof ModelRuntime)) unsupported();
