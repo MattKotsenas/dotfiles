@@ -2,7 +2,7 @@
 
 ## Install
 
-Use a Linux host with Pi 1.5.2, Python 3, OpenSSL, `findmnt`, Docker with the
+Use a Linux host with the pinned Pi version (`pi/package.json`), Python 3, OpenSSL, `findmnt`, Docker with the
 `sysbox-runc` runtime, and an ext4 data disk mounted at `/data`. The controller
 uses `sudo -n /usr/bin/docker` on the host. It does not pass that socket or
 sudo access into the workspace. New sandboxes use the pinned amd64 Dev
