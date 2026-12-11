@@ -38,8 +38,8 @@ Existing containers keep their original image. To move an existing sandbox
 to Universal, destroy and recreate it. The checkout survives; files and
 nested images stored only inside the old sandbox do not.
 
-For broker-backed profiles (`github-git`, `downloads`, and
-`development-read`), pull the broker image:
+For broker-backed profiles (`github-git`, `downloads`, `development-read`,
+and `development-publish`), pull the broker image:
 
 ```sh
 sudo -n docker pull docker@sha256:2a232a42256f70d78e3cc5d2b5d6b3276710a0de0596c145f627ecfae90282ac
@@ -57,7 +57,8 @@ tar -xzf iron-proxy_0.58.0_linux_amd64.tar.gz
 sudo install -D -m 0755 iron-proxy /usr/local/lib/pi-sandbox/iron-proxy
 ```
 
-For profiles with GitHub credentials (`github-git` and `development-read`),
+For profiles with GitHub credentials (`github-git`, `development-read`, and
+`development-publish`),
 install a `gh` version that supports `--expiring` at `~/.local/bin/gh` and
 sign in on the host with `gh auth login --hostname github.com --expiring`.
 For an existing login, use `gh auth refresh --hostname github.com --expiring`.
@@ -159,6 +160,32 @@ retains its separate fetch/push policy. The default remains `offline`.
 Profile changes require container recreation; see the
 [runbook](OPERATIONS.md#start-work-or-change-profiles) before discarding
 inner Docker caches.
+
+`development-publish` includes the development-read downloads and reads,
+and permits Git pushes and GitHub REST PR creation and updates. It does not
+permit other API mutations, including merge requests and workflow dispatch.
+GitHub rules control which Git refs may be updated. The profile adds no
+local branch-policy checks. Select it explicitly for publishing; the default
+remains `offline`. After installation and workspace approval, profile selection
+and credential refresh work in sandbox-only mode.
+
+Publishing uses the same host GitHub login as `development-read`. Updating
+workflow files requires the login to have `workflow` scope. Broker rules limit
+requests; they do not reduce that OAuth token's scopes. No separate workflow
+profile is provided with this credential provider.
+
+Verify request admission and rejection with the broker's external network
+disconnected:
+
+```sh
+python3 pi/sandbox/verify-publishing.py --output /tmp/pi-publishing-check
+```
+
+The host verifier creates disposable sandboxes with fake credentials and
+checks both development profiles through the real broker after disconnecting
+its external network. It leaves the active session untouched. It checks request
+admission and rejection; successful GitHub operations require a valid login
+and GitHub authorization.
 
 A provider is a host-side command that emits one secret. The broker uses a
 snapshot; the guest gets a placeholder. The GitHub provider uses an expiring
