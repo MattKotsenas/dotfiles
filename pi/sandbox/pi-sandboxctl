@@ -226,7 +226,7 @@ def create(session_id, workspace, profile_name, settings):
     state = STATE / sid
     if state.exists():
         raise RuntimeError("This session already has a sandbox; use status or destroy it first")
-    if len(list(STATE.glob("pi-managed-*"))) >= 4:
+    if len(list(STATE.glob("pi-managed-*"))) >= 8:
         raise RuntimeError("Managed sandbox limit reached; destroy one first")
     state.mkdir(mode=0o700)
     (state / "broker").mkdir(mode=0o700)
@@ -258,6 +258,9 @@ def create(session_id, workspace, profile_name, settings):
                *mounts, "--workdir", "/workspace",
                GUEST_IMAGE, "dockerd", "--host=unix:///var/run/docker.sock",
                f"--group={os.getgid()}")
+        # Profile environment must not redirect this write into /workspace.
+        docker("exec", box, "/usr/bin/git", "config", "--file", "/etc/gitconfig",
+               "--replace-all", "merge.conflictStyle", "zdiff3")
         if cert is not None:
             configure_guest(box, profile, cert)
     except Exception:

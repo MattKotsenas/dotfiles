@@ -66,6 +66,21 @@ text(await tools.sandbox_manage({
 }));
 ```
 
+For Git pushes and PR creation or updates, select the durable
+`development-publish` profile instead of `development-read`:
+
+```js
+text(await tools.sandbox_manage({
+  action: "create", workspace: "sandbox-managed", profile: "development-publish",
+}));
+```
+
+This requires the profile to be installed and approved for the workspace in
+the host config. The [profile reference](README.md#profiles-and-credentials)
+describes its permissions. Selection needs no host tools. If a sandbox already
+exists, back up any container-only files and Docker images you need before
+destroying it and creating the replacement, as described below.
+
 Profile edits, including `container_proxy` changes, take effect only after
 recreation. Install the host launcher described in the
 [installation guide](README.md#install) before creating a `container_proxy`
