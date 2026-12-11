@@ -4,3 +4,6 @@ rex.set("resume.trust.pi_session_dir", {
   command = { "pi", "--session-dir", rex.match.under("~/.pi/agent/sessions"), "--session", rex.match.uuid },
   env = { PI_CODING_AGENT_DIR = "keep" },
 })
+
+require("lua.open_link")
+rex.bind("ctrl+shift+u", "open_link")
