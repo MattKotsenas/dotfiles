@@ -22,8 +22,8 @@ export type ChildExecutionPolicy = { tools: string[]; hostEnabled: boolean; owne
 
 function inheritTools(ctx: ExtensionToolContext, policy: ChildExecutionPolicy, requested?: string[]): ToolDefinition[] {
   return ctx.tools
-    .filter(tool => policy.tools.includes(tool.name) && (requested === undefined || requested.includes(tool.name)))
-    .map(tool => ({
+    .filter((tool) => policy.tools.includes(tool.name) && (requested === undefined || requested.includes(tool.name)))
+    .map((tool) => ({
       name: tool.name,
       label: tool.label,
       description: tool.description,
@@ -31,7 +31,9 @@ function inheritTools(ctx: ExtensionToolContext, policy: ChildExecutionPolicy, r
       async execute(_id, args, signal, onUpdate) {
         const outcome = await ctx.executeTool(tool.name, args, { signal, onUpdate });
         if (outcome.isError) {
-          const text = outcome.result.content.flatMap(block => block.type === "text" ? [block.text] : []).join("\n");
+          const text = outcome.result.content
+            .flatMap((block) => (block.type === "text" ? [block.text] : []))
+            .join("\n");
           throw new Error(text || `${tool.name} failed`);
         }
         return outcome.result;
@@ -77,29 +79,35 @@ export async function startChild(
   const append = params.systemPrompt?.append;
   const replace = params.systemPrompt?.replace;
   const inherited = policy && inheritTools(ctx, policy, params.tools);
-  const tools = inherited ? [
-    ...(inherited.length ? ["codemode"] : []),
-    ...inherited.map(tool => tool.name),
-  ] : params.tools;
-  const boundary = policy && [
-    policy.hostEnabled ? "Host access is enabled for this child turn." : "Host access is blocked for this child turn.",
-    "Use sandbox tools for project work. They start in /workspace in the parent's sandbox.",
-    "Recheck paths and running services before relying on earlier tool results.",
-  ].join(" ");
+  const tools = inherited
+    ? [...(inherited.length ? ["codemode"] : []), ...inherited.map((tool) => tool.name)]
+    : params.tools;
+  const boundary =
+    policy &&
+    [
+      policy.hostEnabled
+        ? "Host access is enabled for this child turn."
+        : "Host access is blocked for this child turn.",
+      "Use sandbox tools for project work. They start in /workspace in the parent's sandbox.",
+      "Recheck paths and running services before relying on earlier tool results.",
+    ].join(" ");
   const resourceLoader = new DefaultResourceLoader({
     cwd,
     agentDir,
     settingsManager,
     systemPromptOverride: replace === undefined ? undefined : () => replace,
-    appendSystemPromptOverride: append === undefined && boundary === undefined
-      ? undefined
-      : (base) => [...base, ...[append, boundary].filter((text): text is string => text !== undefined)],
+    appendSystemPromptOverride:
+      append === undefined && boundary === undefined
+        ? undefined
+        : (base) => [...base, ...[append, boundary].filter((text): text is string => text !== undefined)],
     extensionFactories: [createCodemodeExtension(), createToolSearchExtension(), createMcpExtension()],
     // A projected child uses the parent's policy, not a second copy that owns a different sandbox.
-    extensionsOverride: policy && (base => ({
-      ...base,
-      extensions: base.extensions.filter(extension => !extension.tools.has(policy.ownerTool)),
-    })),
+    extensionsOverride:
+      policy &&
+      ((base) => ({
+        ...base,
+        extensions: base.extensions.filter((extension) => !extension.tools.has(policy.ownerTool)),
+      })),
   });
   await resourceLoader.reload();
   const errors = resourceLoader.getExtensions().errors;
