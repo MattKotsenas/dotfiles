@@ -17,6 +17,7 @@
         enabled = true
 [filter "pi-settings"]
         clean = "jq 'del(.deviceId)'"
+        smudge = cat
         required = true
 [pull]
         ff = only
