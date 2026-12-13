@@ -49,7 +49,25 @@
       glob: false
     $LOCALAPPDATA/Packages/Microsoft.WindowsTerminal_8wekyb3d8bbwe/LocalState/settings.json: wt/settings.json
     ~/.wslconfig: wsl/.wslconfig
-    ~/.pi/agent: pi/agent/**
+    ~/.pi/agent:
+      path: pi/agent/**
+      exclude:
+        - pi/agent/expectations/**
+        - pi/agent/reviewers/**
+        - pi/agent/skills/**
+    # Replace the real directories created on machines previously using per-file symlinks.
+    ~/.pi/agent/expectations:
+      path: pi/agent/expectations
+      glob: false
+      force: true
+    ~/.pi/agent/reviewers:
+      path: pi/agent/reviewers
+      glob: false
+      force: true
+    ~/.pi/agent/skills:
+      path: pi/agent/skills
+      glob: false
+      force: true
     ~/.config/wpm: wpm/**
     ~/.copilot/instructions: copilot/instructions/**
     ~/.copilot/preferences.yaml: copilot/preferences.yaml

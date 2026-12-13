@@ -1,3 +1,8 @@
+---
+name: upstream-receptiveness
+description: Check whether an upstream repository accepts outside contributions and how fast maintainers respond before recommending an upstream PR or contribution. Use before suggesting that the user contribute a fix or feature upstream, or when weighing an upstream PR against a local workaround.
+---
+
 # Check upstream receptiveness before recommending a contribution
 
 Before suggesting an upstream contribution, inspect the repository's README, CONTRIBUTING guidance,

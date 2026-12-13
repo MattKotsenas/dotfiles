@@ -19,12 +19,7 @@ expectations before prescribing work. Separate
 planning from implementation - plan first, implement only when the task authorizes it. When something is unclear, ask
 if you can; if you can't, state the assumption you're proceeding on rather than guessing.
 
-## 2. Scope
-
-Apply [necessary and sufficient](~/.pi/agent/expectations/necessary-and-sufficient.md) when planning, implementing,
-and reviewing a change.
-
-## 3. Goal-Driven Execution
+## 2. Goal-Driven Execution
 
 **Define success criteria. Loop until verified.**
 
@@ -37,7 +32,7 @@ runs end to end - not "it compiles and tests pass," which verifies each step, no
 state a brief plan with a check for each step. If the request doesn't make the finish line obvious, ask what you
 should be able to demonstrate when it's done.
 
-## 4. Writing
+## 3. Writing
 
 Use the [writing skill](~/.pi/agent/skills/writing/SKILL.md) for all writing, including replies to the user.
 
@@ -56,17 +51,6 @@ needs to make. Make prerequisites and integration obligations clear before secon
 Distinguish existing capabilities from proposed additions, and give your recommendation when the evidence
 supports one. Investigate missing details or identify what remains unknown; never invent facts to make the
 choice answerable.
-
-## Chesterton's Fence
-
-A fence across a road was put there for a reason; find the reason before you remove, replace, or refactor it.
-This is not a mandate to preserve old code - once you know the reason and it no longer holds, changing it is
-correct. The trap is deleting something whose purpose you never grasped, so when you can't find the reason, ask
-rather than assume it's wrong.
-
-## Automate rule checks
-
-Follow the [shared enforcement guidance](~/.pi/agent/expectations/enforceable-constraints.md).
 
 # Verified Behavioral Patterns
 
@@ -94,12 +78,6 @@ baseline, hiding the regression you just introduced; when history matters, check
 Before proposing a solution, surface the failure modes and edge cases - different environments,
 conflicting rules, concurrent state, race conditions - rather than waiting for the user to catch them.
 
-## Backward Compatibility
-
-Before touching a public API, persistence format, or wire protocol, ask whether it is shipped. Unshipped:
-skip legacy compatibility, which is premature complexity. Shipped: treat backward compatibility as a hard
-constraint and design for it up front.
-
 ## Git
 
 Commit each logical unit of work with a clear message rather than piling up uncommitted changes. Before any git
@@ -119,8 +97,7 @@ blocked.
 
 ## Self-Review Before Completion
 
-Apply [explore alternatives](~/.pi/agent/expectations/explore-alternatives.md). Scale the effort to the task,
-uncertainty, and consequences.
+Apply [explore alternatives](~/.pi/agent/expectations/explore-alternatives.md).
 
 Before committing or handing back a coherent unit of work, check the goal, preserved contracts, deterministic
 verification, simplicity, and implementation fit yourself. When tests are part of the change, apply the
