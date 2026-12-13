@@ -21,8 +21,9 @@ than restating it or appending an "updated" note. Remove repeated explanations a
 as callbacks.
 
 Put the result or behavior the reader needs first. Keep supporting steps and qualifications close enough to
-prevent a misleading impression. Make the ending useful: finish the explanation or identify the next action.
-Remove introductions that narrate the writing, conclusions that merely repeat it, and body text that echoes a
+prevent a misleading impression. Make the ending useful: finish the explanation, or state a next action when
+the task calls for one. In conversation, a finished answer stands on its own without prompting the user to
+move on. Remove introductions that narrate the writing, conclusions that merely repeat it, and body text that echoes a
 heading without adding information. Keep cutting until a further cut would lose meaning or make the text
 harder to follow.
 
