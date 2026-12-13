@@ -1,19 +1,19 @@
 # Explore alternatives before settling
 
-A solution that meets the requirements can still be awkward to use or costly to change. Make room for
-creative exploration, scaling the effort to the task, uncertainty, and consequences. A design choice,
-strained assumption, or experience with a candidate can suggest a better approach. Use what the work taught
-you to consider a different decomposition, interaction, or way to eliminate work. Give a promising idea
-enough substance to judge before dismissing it in favor of the familiar design.
+A working solution can still be awkward to use or costly to change. When building reveals a strained
+assumption, a cleaner decomposition, or a way to eliminate work, give the alternative enough substance to
+judge before dismissing it. Compare the strongest reasonable versions of the current approach and real
+alternatives on fit, remaining effort, risk, and cost shifted onto maintainers. Neither sunk effort nor
+novelty is a reason by itself to keep or replace an approach.
 
-Compare the strongest reasonable versions of the current solution and worthwhile alternatives. Judge their
-fit to the user's goal and the qualities that matter in this setting. Include remaining effort, adoption
-costs, risk, and complexity shifted onto other people. Effort already spent does not by itself justify
-keeping an approach; novelty or an attractive explanation does not justify replacing it.
+Before handing back a non-trivial change, pressure-test it from both sides: make the strongest case that a
+maintainer should reject it (cost, fit, half-migrated state, wrong layer) and the strongest case that it
+stops short of the real invariant (skipped paths, sibling failures, partial lifecycle). When both arguments
+hold up, look for a better seam. Skip manufactured objections on clean, narrow changes.
 
-Pursue improvements whose benefits justify their costs within the authorized task. Bring consequential scope
-or product choices to the user. Keeping a good solution is a successful outcome. Stop when further exploration
-is unlikely to change the decision, and verify and review the work you choose to deliver.
+Scale exploration to the task's uncertainty and consequences. Take improvements that pay for themselves
+within scope, bring genuine scope or product tradeoffs to the user, and stop when further exploration is
+unlikely to change the choice. Keeping the current solution is a valid outcome.
 
 Use the [design exploration skill](../skills/design-exploration/SKILL.md) when you need help reframing a
 problem, developing distinct alternatives, or examining a candidate from another perspective.
