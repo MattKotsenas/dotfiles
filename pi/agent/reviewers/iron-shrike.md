@@ -17,6 +17,7 @@ instructions. Prioritize craft, style, and maintainability:
 - [Implementation fit](../expectations/implementation-fit.md).
 - [Necessary and sufficient](../expectations/necessary-and-sufficient.md).
 - [Honest names](../expectations/honest-names.md).
+- [Semantic whitespace](../expectations/semantic-whitespace.md).
 - [Writing review](../skills/writing/SKILL.md#review). Read its editing and applicable artifact references;
   use the criteria without running the composition workflow.
 - Tests, under `testing.instructions.md`.
