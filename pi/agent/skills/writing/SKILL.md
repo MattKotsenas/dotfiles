@@ -24,7 +24,7 @@ and comparable artifacts before choosing terminology, structure, or authoring to
 [shared expectations](../../expectations/) where relevant.
 
 Gather the evidence needed for factual claims under the existing
-[verification rules](~/.copilot/instructions/global.instructions.md#verify-dont-fabricate).
+[verification rules](../../AGENTS.md#verify-dont-fabricate).
 Inspect authoritative sources for the version being documented. Identify material unknowns before drafting.
 
 Choose a structure suited to the reader's task. A how-to follows actions toward an outcome; a reference supports
@@ -39,7 +39,7 @@ qualifications when cutting or simplifying.
 
 For documentation, perform the checks in its reference. For other artifacts, verify names, links, claims, and
 examples affected by the change. State consequential verification limits without adding a ritual disclaimer.
-Follow the existing [review policy](~/.copilot/instructions/global.instructions.md#self-review-before-completion).
+Follow the existing [review policy](../../AGENTS.md#self-review-before-completion).
 Skill activation does not itself require an external review.
 
 ## Review

@@ -16,8 +16,6 @@
       recursive: true
     ~/.pi:
       recursive: true
-    ~/.copilot/instructions:
-      recursive: true
     ~/.copilot/agents:
       recursive: true
     $LOCALAPPDATA/nvim:
@@ -69,7 +67,6 @@
       glob: false
       force: true
     ~/.config/wpm: wpm/**
-    ~/.copilot/instructions: copilot/instructions/**
     ~/.copilot/preferences.yaml: copilot/preferences.yaml
     ~/.copilot/measure-twice/config.json: copilot/measure-twice/config.json
     $LOCALAPPDATA/nvim: nvim/**

@@ -1,6 +1,6 @@
 ---
-description: Rules and best practices for writing high quality tests. Read before planning, authoring, updating, or reviewing tests.
-applyTo: '**'
+name: testing
+description: Rules and best practices for writing high-quality tests and reviewing test contracts. Use before planning, authoring, updating, or reviewing tests.
 ---
 
 # Writing high-value tests
