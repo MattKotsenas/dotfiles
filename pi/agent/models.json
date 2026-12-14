@@ -9,7 +9,13 @@
           }
         },
         "gpt-6.2-sol": {
-          "contextWindow": 266384
+          "contextWindow": 266384,
+          "promptCache": {
+            "short": 1800
+          }
+        },
+        "gemini-4-neon": {
+          "contextWindow": 550000
         }
       }
     }
