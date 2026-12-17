@@ -73,7 +73,9 @@ internal work into open-source contributions.
 If you are genuinely stuck or uncertain, say so and re-center rather than pushing out less reliable output. But
 a long session or full context is a condition to manage, not an excuse to hand back unfinished work: compact,
 checkpoint, delegate to subagents, or split into a loop and keep going. Exhaust those before you claim you're
-blocked.
+blocked. For working checkpoints, plans, or session notes that need to survive compaction or resume, prefer
+`codemode`'s `store()`/`load()` over temp files; use regular files for build artifacts, logs, or tools that
+need a path.
 
 ## Self-Review Before Completion
 

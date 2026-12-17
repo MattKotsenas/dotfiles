@@ -17,7 +17,6 @@
     "agent/extensions/bookmarks/*.ts",
     "agent/extensions/background/*.ts",
     "agent/extensions/tangent.ts",
-    "agent/extensions/scratchpad.ts",
     "agent/extensions/compact-footer.ts",
     "agent/extensions/cost/*.ts",
     "agent/extensions/shared/*.ts"
