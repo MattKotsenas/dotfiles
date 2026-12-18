@@ -1,6 +1,6 @@
-import { closeSync, existsSync, openSync, statSync, unlinkSync } from "node:fs";
+import { closeSync, existsSync, mkdirSync, openSync, statSync, unlinkSync } from "node:fs";
 import { homedir } from "node:os";
-import { resolve } from "node:path";
+import { dirname, resolve } from "node:path";
 import { type ExtensionAPI, type ExtensionContext, SessionManager } from "@earendil-works/pi-coding-agent";
 import { describeContext, moveConversation, samePath } from "./move.ts";
 import { bindSelection, checkWorkspace, selectionType, snapshot } from "./selection.ts";
@@ -65,6 +65,7 @@ export default function (pi: ExtensionAPI) {
       if (!candidateFile) throw new Error("Could not reserve a destination session path");
       // Initializing an explicitly empty file is supported by SessionManager.
       // Exclusive creation ensures we never overwrite another session.
+      mkdirSync(dirname(candidateFile), { recursive: true });
       closeSync(openSync(candidateFile, "wx"));
       try {
         candidate.setSessionFile(candidateFile);

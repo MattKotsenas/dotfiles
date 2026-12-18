@@ -9,7 +9,7 @@
   "codemode": {
     "mode": "only"
   },
-  "lastChangelogVersion": "1.7.0",
+  "lastChangelogVersion": "1.10.0",
   "packages": [
     "./extensions/powerline-chrome.ts",
     "./extensions/vim-navigation.ts",

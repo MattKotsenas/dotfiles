@@ -1,7 +1,7 @@
 // Publish a complete destination without replacing any existing path.
 
 import { randomUUID } from "node:crypto";
-import { closeSync, linkSync, openSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
+import { closeSync, linkSync, mkdirSync, openSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
 export function relocateFile(source: string, destination: string, sessionId: string, cwd: string) {
@@ -13,6 +13,7 @@ export function relocateFile(source: string, destination: string, sessionId: str
   let created = false,
     failure: unknown;
   try {
+    mkdirSync(dirname(destination), { recursive: true });
     const fd = openSync(candidate, "wx");
     created = true;
     try {

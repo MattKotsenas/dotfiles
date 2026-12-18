@@ -30,6 +30,7 @@ export function directories(name) {
 export function durable(cwd, customOnly = false) {
   const sm = SM.create(cwd),
     file = sm.getSessionFile();
+  mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, "");
   sm.setSessionFile(file);
   if (customOnly) sm.appendCustomEntry("valuable", { value: "KEEP" });
@@ -93,6 +94,7 @@ export async function host(dirs, control = {}, manager = SM.create(dirs.A)) {
         if (temporary && control.persistTemporary) sessionManager.appendCustomEntry("temporary-tail", { final: true });
         if (control.lateCollision && !temporary) {
           const target = join(SM.create(dirs.B).getSessionDir(), sessionManager.getSessionFile().split(/[\\/]/).at(-1));
+          mkdirSync(dirname(target), { recursive: true });
           writeFileSync(target, "COLLISION");
           control.collisionPath = target;
         }

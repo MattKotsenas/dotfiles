@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { choose, directories, durable, host, rows, selection, user, workspace } from "./host.mjs";
@@ -327,7 +327,10 @@ for (const late of [false, true]) {
   try {
     const source = manager.getSessionFile(),
       destination = join(SM.create(dirs.B).getSessionDir(), basename(source));
-    if (!late) writeFileSync(destination, "COLLISION");
+    if (!late) {
+      mkdirSync(dirname(destination), { recursive: true });
+      writeFileSync(destination, "COLLISION");
+    }
     const bytes = readFileSync(source, "utf8");
     await h.move(dirs.B);
     assert.equal(readFileSync(destination, "utf8"), "COLLISION");
