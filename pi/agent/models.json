@@ -14,6 +14,9 @@
             "short": 1800
           }
         },
+        "gpt-6.3-astra": {
+          "contextWindow": 266384
+        },
         "gemini-4-neon": {
           "contextWindow": 550000
         }
