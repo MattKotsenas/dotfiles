@@ -25,33 +25,46 @@ test("delegation is available through codemode by default", async (t) => {
   assert(listed.includes(result.details.handle), "codemode must discover the new child's handle");
 });
 
-test("delegation respects the trusted project's Code Mode selection", async (t) => {
+test("delegation respects trusted project exclusions and replacements for built-ins", async (t) => {
   const { parent } = await fixture(t);
   parent.settingsManager.setProjectTrusted(true);
   const project = join(parent.sessionManager.getCwd(), ".pi");
-  const inputs = async () => JSON.parse(answer(await invoke(parent, { prompt: "List Code Mode inputs" })));
+  const settings = join(project, "settings.json");
+  const inspect = async () => {
+    const result = await invoke(parent, { prompt: "Inspect built-ins", tools: ["codemode", "tool_search"] });
+    return JSON.parse(answer(result));
+  };
 
-  assert.deepEqual(await inputs(), [["code"]]);
-  await mkdir(project, { recursive: true });
-  await writeFile(join(project, "settings.json"), JSON.stringify({ extensions: ["-builtin:codemode"] }));
-  assert.deepEqual(await inputs(), []);
+  const stock = await inspect();
+  assert.deepEqual(stock.codemode, [["code"]]);
+  assert.equal(stock.search.length, 1);
+  assert(stock.search[0].includes("query"));
+  assert.equal(stock.mcp.length, 1);
 
-  await mkdir(join(project, "extensions"));
+  await mkdir(join(project, "extensions"), { recursive: true });
+  const extensions = ["-builtin:codemode", "-builtin:tool-search", "-builtin:mcp"];
+  await writeFile(settings, JSON.stringify({ extensions }));
+  assert.deepEqual(await inspect(), { codemode: [], search: [], mcp: [] });
+
   await writeFile(
     join(project, "extensions/replacement.ts"),
     `import { Type } from "typebox";
      export default function (pi) {
-       pi.registerTool({
-         name: "codemode", label: "Replacement", description: "Project Code Mode",
-         parameters: Type.Object({ source: Type.String() }),
-         async execute() { return { content: [] }; },
-       });
+       for (const [name, input] of [["codemode", "source"], ["tool_search", "term"]]) {
+         pi.registerTool({
+           name, label: name, description: "Project tool",
+           parameters: Type.Object({ [input]: Type.String() }),
+           async execute() { return { content: [] }; },
+         });
+       }
+       pi.registerCommand("mcp", { description: "Project MCP", async handler() {} });
      }`,
   );
-  assert.deepEqual(await inputs(), [["source"]]);
+  const replacements = { codemode: [["source"]], search: [["term"]], mcp: ["Project MCP"] };
+  assert.deepEqual(await inspect(), replacements);
 
-  await rm(join(project, "settings.json"));
-  assert.deepEqual(await inputs(), [["source"]], "a replacement also wins without an explicit exclusion");
+  await rm(settings);
+  assert.deepEqual(await inspect(), replacements, "replacements also win without explicit exclusions");
 });
 
 test("settings can disable discovered delegation and an explicit session path can enable it", async (t) => {

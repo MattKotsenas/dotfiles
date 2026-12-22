@@ -41,10 +41,18 @@ export default function acceptanceProvider(pi, { responseDelayMs = 0 } = {}) {
           : ai.fauxAssistantMessage(ai.fauxToolCall("codemode", { code: prompt.slice("ACCEPTANCE_CODE:".length) }), {
               stopReason: "toolUse",
             });
-      } else if (prompt === "List Code Mode inputs") {
-        const modes = ai.getCurrentTools(messages).filter((tool) => tool.name === "codemode");
+      } else if (prompt === "Inspect built-ins") {
+        const inputs = (name) =>
+          ai
+            .getCurrentTools(messages)
+            .filter((tool) => tool.name === name)
+            .map((tool) => Object.keys(tool.parameters.properties));
+        const mcp = pi
+          .getCommands()
+          .filter((command) => command.name === "mcp")
+          .map((command) => command.description);
         response = ai.fauxAssistantMessage(
-          JSON.stringify(modes.map((tool) => Object.keys(tool.parameters.properties))),
+          JSON.stringify({ codemode: inputs("codemode"), search: inputs("tool_search"), mcp }),
         );
       } else if (prompt.startsWith("Read note.txt")) {
         const read = messages
