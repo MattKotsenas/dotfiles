@@ -25,6 +25,35 @@ test("delegation is available through codemode by default", async (t) => {
   assert(listed.includes(result.details.handle), "codemode must discover the new child's handle");
 });
 
+test("delegation respects the trusted project's Code Mode selection", async (t) => {
+  const { parent } = await fixture(t);
+  parent.settingsManager.setProjectTrusted(true);
+  const project = join(parent.sessionManager.getCwd(), ".pi");
+  const inputs = async () => JSON.parse(answer(await invoke(parent, { prompt: "List Code Mode inputs" })));
+
+  assert.deepEqual(await inputs(), [["code"]]);
+  await mkdir(project, { recursive: true });
+  await writeFile(join(project, "settings.json"), JSON.stringify({ extensions: ["-builtin:codemode"] }));
+  assert.deepEqual(await inputs(), []);
+
+  await mkdir(join(project, "extensions"));
+  await writeFile(
+    join(project, "extensions/replacement.ts"),
+    `import { Type } from "typebox";
+     export default function (pi) {
+       pi.registerTool({
+         name: "codemode", label: "Replacement", description: "Project Code Mode",
+         parameters: Type.Object({ source: Type.String() }),
+         async execute() { return { content: [] }; },
+       });
+     }`,
+  );
+  assert.deepEqual(await inputs(), [["source"]]);
+
+  await rm(join(project, "settings.json"));
+  assert.deepEqual(await inputs(), [["source"]], "a replacement also wins without an explicit exclusion");
+});
+
 test("settings can disable discovered delegation and an explicit session path can enable it", async (t) => {
   const root = await mkdtemp(join(tmpdir(), "pi-delegation-loading-"));
   t.after(() => rm(root, { recursive: true, force: true }));

@@ -41,6 +41,11 @@ export default function acceptanceProvider(pi, { responseDelayMs = 0 } = {}) {
           : ai.fauxAssistantMessage(ai.fauxToolCall("codemode", { code: prompt.slice("ACCEPTANCE_CODE:".length) }), {
               stopReason: "toolUse",
             });
+      } else if (prompt === "List Code Mode inputs") {
+        const modes = ai.getCurrentTools(messages).filter((tool) => tool.name === "codemode");
+        response = ai.fauxAssistantMessage(
+          JSON.stringify(modes.map((tool) => Object.keys(tool.parameters.properties))),
+        );
       } else if (prompt.startsWith("Read note.txt")) {
         const read = messages
           .slice(userIndex + 1)

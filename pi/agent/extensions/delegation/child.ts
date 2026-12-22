@@ -59,7 +59,11 @@ export async function startChild(
     settingsManager,
     systemPromptOverride: replace === undefined ? undefined : () => replace,
     appendSystemPromptOverride: append === undefined ? undefined : (base) => [...base, append],
-    extensionFactories: [createCodemodeExtension(), createToolSearchExtension(), createMcpExtension()],
+    extensionFactories: [
+      { name: "codemode", factory: createCodemodeExtension(), builtin: true, replaceable: true },
+      createToolSearchExtension(),
+      createMcpExtension(),
+    ],
   });
   await resourceLoader.reload();
   const errors = resourceLoader.getExtensions().errors;
