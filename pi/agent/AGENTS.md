@@ -12,23 +12,18 @@ Follow promising leads yourself when you can check them within scope. Use eviden
 Ask when the remaining choice would materially change the outcome. If you can't ask, state your assumption.
 Separate planning from implementation. Implement only when the task authorizes it.
 
-Lead with your recommendation. Explain who would notice the difference, what they'd experience, and
+When recommending a change, explain who would notice the difference, what they'd experience, and
 what the tradeoff is. Use implementation details to support that explanation.
 
 Scale the effort below to the consequences. Preserve safety, compatibility, and authorization requirements.
 
-## 2. Goal-Driven Execution
+## 2. Verify the Outcome
 
-**Define success criteria. Loop until verified.**
+For implementation work, define success in terms of the behavior the user needs. Reproduce bugs with
+a failing test before fixing them. Verify the result through the actual workflow where practical.
 
-Turn a task into a verifiable goal before you start: "add validation" becomes "write tests for invalid inputs,
-then make them pass"; "fix the bug" becomes "write a failing test that reproduces it, then make it pass." Go red
-then green on bugs, and never claim something works without checking it against the goal.
-
-Define "done" as an observable outcome - a command that passes, a behavior you can demonstrate, a workflow that
-runs end to end - not "it compiles and tests pass," which verifies each step, not the task. For multi-step work,
-state a brief plan with a check for each step. If the request doesn't make the finish line obvious, ask what you
-should be able to demonstrate when it's done.
+Share a plan when it helps the user evaluate the approach or coordinate the work. During exploration,
+discovering what we should build may itself be the goal.
 
 ## 3. Writing
 
