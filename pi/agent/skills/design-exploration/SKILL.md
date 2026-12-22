@@ -1,6 +1,6 @@
 ---
 name: design-exploration
-description: Reframe a problem, develop meaningfully different solutions, and choose among them. Use for design decisions, awkward working solutions, opportunities revealed while building, or requests to rethink an approach. Includes Double Diamond, future-maintainer and newcomer perspectives, and hands-on exploration.
+description: Reframe a problem and explore meaningfully different solutions. Use when making design decisions, when a solution feels disproportionately complicated, or when the user questions the premise, rejects the available choices, or repeatedly asks why an approach is necessary. Includes Double Diamond and hands-on exploration.
 ---
 
 # Design exploration
