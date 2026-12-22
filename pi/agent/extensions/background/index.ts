@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { StringEnum } from "@earendil-works/pi-ai";
@@ -167,7 +168,8 @@ class PiBackgroundExtension {
       output: (id) => {
         const mode = (pi.getSettings() as { background?: { output?: string } }).background?.output ?? "file";
         if (mode === "memory") return new MemoryJobOutput();
-        if (mode === "file") return new FileJobOutput(join(tmpdir(), "pi-bg", `${process.pid}-${id}.log`));
+        if (mode === "file")
+          return new FileJobOutput(join(tmpdir(), "pi-bg", `${process.pid}-${id}-${randomUUID()}.log`));
         throw new Error("background.output must be file or memory");
       },
       completed: notifyCompletion,

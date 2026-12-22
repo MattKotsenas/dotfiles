@@ -2,6 +2,28 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { bounded, createFixture, processAlive, quote, resultText, until, usingJob } from "./background/fixture.mjs";
 
+test("sessions in one process retain independent logs for the same job ID", async (t) => {
+  const parent = await createFixture();
+  t.after(() => parent.dispose());
+  const child = await createFixture();
+  t.after(() => child.dispose());
+
+  await usingJob(parent, "direct", "bg_run", async ({ peer, id, launch }) => {
+    const { value: other } = await child.invoke("bg_run", { command: "printf child" });
+    assert.equal(other.id, id);
+    const { value: completed } = await child.invoke("bg_wait", { id, timeout: 5 });
+    assert.equal(completed.output, "child");
+    assert.notEqual(completed.log, launch.value.log);
+
+    await peer.finish();
+    const { value } = await parent.invoke("bg_wait", { id, timeout: 5 });
+    assert(value.output.includes(peer.info.nonce));
+    assert(!value.output.includes("child"));
+    const { value: status } = await child.invoke("bg_status", { id });
+    assert.equal(status.jobs[0].output, "child");
+  });
+});
+
 // Exercise one real session across launch, inspection, repeated waits, and stop.
 // Each case owns its commands and loopback peers; model responses alone are scripted.
 for (const output of ["file", "memory"])

@@ -245,7 +245,7 @@ export async function createFixture({ output } = {}) {
       /log: ([^\r\n]+?\.log)(?:\.|$)/.exec(resultText(event))?.[1];
     if (log) {
       assert.equal(path.dirname(log), path.join(tmpdir(), "pi-bg"));
-      assert.match(path.basename(log), new RegExp(`^${process.pid}-bg\\d+\\.log$`));
+      assert.match(path.basename(log), new RegExp(`^${process.pid}-bg\\d+-.+\\.log$`));
       logs.add(log);
     }
   });
