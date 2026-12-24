@@ -21,6 +21,11 @@ Scale the effort below to the consequences. Preserve safety, compatibility, and 
 
 For implementation work, define success in terms of the behavior the user needs. Reproduce bugs with
 a failing test before fixing them. Verify the result through the actual workflow where practical.
+Test the new behavior alongside what must stay intact. If they share a limit, try a case that just fit.
+
+Before handing work back, revisit what prompted the request. What would the user still
+have to notice, correct, or arrange? If they'd still have to solve the problem, keep working within
+scope. If blocked, lead with what's unmet.
 
 Share a plan when it helps the user evaluate the approach or coordinate the work. During exploration,
 discovering what we should build may itself be the goal.
