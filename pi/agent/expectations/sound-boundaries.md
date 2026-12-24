@@ -4,6 +4,6 @@ Choose boundaries that let each side be understood and changed independently. Po
 toward the stable and the owned, never in a cycle. Give each piece of state one owner, or a defined consistency
 rule where it genuinely has several.
 
-Clean code cannot rescue a shape that requires holding the whole system in your head to change one part.
+Try a likely maintenance edit to one decision. Would it silently break another? Trace a concrete example.
 Unmanaged writers to one truth invite races. Parts that must change in lockstep may belong together under
 one owner rather than behind a boundary.
