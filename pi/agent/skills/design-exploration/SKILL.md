@@ -14,6 +14,21 @@ The techniques below can be combined and revisited. Choose the ones that could c
 through explanations as reasoning exercises; share the conclusions and tradeoffs the user needs. A stage
 report or a separate design document is unnecessary unless the task calls for one.
 
+## Check how a rule survives the next change
+
+If the user wants to prevent a recurring mistake, or a migration would leave future contributors
+responsible for remembering a rule, investigate enforcement before proposing the design. This applies
+even when the current code has only one caller.
+
+Ask “Where does this project already prevent a similar mistake?” Search beyond the affected callers.
+Verify what the mechanism covers and what must remain allowed. Try the next ordinary change that could
+bypass the rule. Recommend only what's missing. Don't turn a preference into a prohibition.
+
+Check simple cases yourself. When an independent search would save time or keep substantial evidence
+out of the conversation, [delegate that question](../../expectations/delegation.md) while you trace the
+workflow. Give the investigator the original request and relevant facts, not your design. Ask for
+evidence you can verify, not an implementation.
+
 ## Open up the problem, then the solutions
 
 Use Double Diamond to separate exploring possibilities from selecting among them, for both the problem
