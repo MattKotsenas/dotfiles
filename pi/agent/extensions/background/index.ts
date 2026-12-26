@@ -431,18 +431,16 @@ class PiBackgroundExtension {
         "When the command exits you automatically receive a message with its exit code and the last log lines, so do not poll or sleep waiting for it.",
       promptSnippet: "Run long shell commands (downloads, builds, long test suites) in the background",
       promptGuidelines: [
-        "Use bg_run instead of bash for any command that may take longer than about 30 seconds, in particular: downloading large files, datasets, dumps or model weights; " +
-          "installing heavy packages (torch, tensorflow, CUDA libraries, transformers, large requirement sets) or creating environments with them; cloning large repositories; " +
-          "builds, compiles and docker builds; full test suites of non-trivial projects; training, evaluation, benchmark and data-processing scripts; and anything that sleeps, waits or polls.",
-        "Run quick checks, short scripts and test files that likely finish within a minute with bash, even when you're not sure: their result is needed now, and each bg_run job reports back as a separate message.",
-        "After bg_run, continue with independent work or end your turn; a message with the exit code and log tail arrives automatically when the job exits, so never sleep, poll or tail the log to wait for it.",
-        "Keep using bash for quick commands whose output you need right away, such as git, ls, cat, grep, find, file inspection and short checks.",
+        "Use bash for quick results you need immediately: git, file inspection, short scripts and individual test files likely to finish within a minute. " +
+          "Otherwise use bg_run for commands that may take more than about 30 seconds: large downloads, heavy installs, environment setup, repository clones, " +
+          "builds, compiles, full non-trivial test suites, training, evaluation, benchmarks and data processing.",
+        "After bg_run, continue independent work or end your turn. Never sleep, poll or tail the log to wait for completion.",
         "Pass wake_on only when you must act before a bg_run job ends, such as a server becoming ready to test against, or when the user asked to follow its progress. Make it a pattern for that one event, which matches once, not a line the job prints for every item, file, epoch or step. To report a job's result, leave wake_on out: the exit message already brings the exit code and last lines.",
         "Don't redirect a bg_run command's output (> file, 2>&1, nohup): capture already handles it, and redirecting hides progress from the user and wake_on. File capture retains a log; memory capture retains a bounded tail.",
         "bg_run starts only after the other tool calls in the same reply have finished, so editing a file and starting a job that uses it in one reply is safe.",
         "Use bg_status to check progress of a bg_run job and bg_kill to stop one.",
-        "Unless the user explicitly asks for that bash command, never wait, poll or sleep in bash (while/until loops with sleep, watch, repeated status checks), not even as part of a larger command; start the wait with bg_run and pass wake_on to be woken when the awaited output appears.",
-        "Unless the user explicitly asks otherwise, start long-running processes (training or evaluation runs, servers, watchers) with bg_run, not with & or nohup in bash followed by sleep.",
+        "Unless the user explicitly asks otherwise, start long-running processes (including servers and watchers) with bg_run, not & or nohup. " +
+          "Use bg_run for waits even inside larger commands, not sleep loops, watch or repeated status checks in bash. Use wake_on for the awaited event.",
       ],
       // Runs after the edits in the same reply, so the job starts from the code pi just wrote
       executionMode: "sequential",
