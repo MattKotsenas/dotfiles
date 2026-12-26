@@ -56,6 +56,13 @@ icon to pin or unpin it. Right-click the PowerToys Awake cup for its own
 menu. Choose a duration and enable **Keep screen on** to keep both the
 machine and its display awake.
 
+### Komorebi motion
+
+Use a version whose `komorebic static-config-schema` includes `ghost_movement`
+(tested with 0.1.42). Komorebi animates a preview rather than resizing the app
+on each frame. It can fall back to live resizes if the preview fails. If an
+app stutters, run `komorebic animation disable -a movement` for the session.
+
 ### Desknav
 
 Desknav handles desktop shortcuts, pointer control, and hints. Komorebi

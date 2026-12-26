@@ -5,7 +5,9 @@
   "cross_monitor_move_behaviour": "Insert",
   "monocle_focus_behaviour": "NoOp",
   "animation": {
-    "enabled": false,
+    "enabled": { "movement": true },
+    "ghost_movement": true,
+    "duration": 145,
     "style": "EaseOutSine"
   },
   "window_handling_behaviour": "Async",
@@ -14,16 +16,14 @@
   "transparency": false,
   "transparency_alpha": 215,
   "border": true,
-  "border_width": 8,
+  "border_width": 3,
   "border_offset": -1,
-  "theme": {
-    "palette": "Catppuccin",
-    "name": "Mocha",
-    "unfocused_border": "Surface1",
-    "focused_border": "Mauve",
-    "stack_border": "Mauve",
-    "single_border": "Sapphire",
-    "bar_accent": "Mauve"
+  "border_colours": {
+    "single": "#76BAFF",
+    "stack": "#63D8CD",
+    "monocle": "#76BAFF",
+    "floating": "#76BAFF",
+    "unfocused": "#35475F"
   },
   "mouse_follows_focus": true,
   "stackbar": {
