@@ -4,9 +4,9 @@
 describes how successive improvements can leave several ways of doing the same thing scattered through a
 codebase. Consistent older code can be easier to maintain than a partly adopted replacement.
 
-Before refactoring, identify what the new implementation replaces and which behavior must stay the same.
-Verify that behavior before finishing, and remove the old implementation along with callers, configuration,
-and tests that no longer serve a purpose.
+Before refactoring, [establish why the old mechanism exists](chestertons-fence.md). Identify what
+the new one replaces and verify the behavior that must stay the same. Apply the
+[cleanup rule](necessary-and-sufficient.md) to the entire retired path, including configuration.
 
 If both implementations must remain, explain why. If one is temporary, say when it can be removed.
 If the addition replaces nothing, explain what it enables that the existing code cannot do.

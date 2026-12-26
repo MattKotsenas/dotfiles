@@ -13,23 +13,23 @@ Load the artifact reference that applies:
 - [Documentation](references/documentation.md) for guides, tutorials, reference pages, and READMEs.
 - [Change descriptions](references/change-descriptions.md) for PR descriptions, commits, and changelogs.
 - [Code comments](references/code-comments.md) for source comments and comments on someone else's code.
+- For a narrated technical demo video, use [demo video](../demo-video/SKILL.md) for the talk track and visuals.
 
 For proposals, error messages, and conversational explanations, use these references without forcing a
 document template. Match effort to the task. Do the work without narrating the checklist.
 
 ## Compose
 
-Establish the reader, what they need to understand or accomplish, and the scope. Inspect repository instructions
-and comparable artifacts before choosing terminology, structure, or authoring tools. Apply the
-[shared expectations](../../expectations/) where relevant.
+Use [the reader's perspective](references/persuasion.md#begin-with-the-reader) to set the scope.
+Check repository instructions and comparable artifacts for terminology, structure and authoring tools.
+Apply the [shared expectations](../../expectations/) where relevant.
 
 Gather the evidence needed for factual claims under the existing
 [verification rules](../../AGENTS.md#verify-dont-fabricate).
 Inspect authoritative sources for the version being documented. Identify material unknowns before drafting.
 
-Choose a structure suited to the reader's task. A how-to follows actions toward an outcome; a reference supports
-lookup; an explanation develops a mental model; a proposal makes a decision understandable. Draft in that
-structure using the applicable artifact reference.
+Choose a [structure that serves the purpose](references/persuasion.md#choose-the-shape-that-serves-the-purpose).
+For documentation, [follow the reader's task](references/documentation.md#follow-the-readers-task).
 
 ## Edit and verify
 
@@ -44,6 +44,5 @@ Skill activation does not itself require an external review.
 
 ## Review
 
-When assigned to review prose, apply the editing, persuasion, and relevant artifact references to the artifact.
-Investigate suspected violations and report findings using the assigned review procedure. Do not run the
-composition workflow or rewrite the artifact unless asked.
+When reviewing prose, investigate suspected violations under the assigned review procedure.
+Use the references above without running the composition workflow or rewriting the artifact unless asked.

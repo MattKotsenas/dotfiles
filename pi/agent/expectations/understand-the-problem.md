@@ -14,9 +14,9 @@ Use history to explain why the request arises now: what worked before, what chan
 gets by. Distinguish a new need, a lost capability, incorrect usage, and a convenience improvement. Check the
 user's prior implementation before claiming that a need or failure is new.
 
-Compare existing capabilities and workarounds with the proposed change, including any changes the user must
-make to adopt it. Explain which part of their workflow improves, what costs remain, and why the recommended
-approach is worth those costs.
+Compare existing capabilities and workarounds with the proposal. When a change may duplicate work,
+[look for a way to eliminate it](../skills/design-exploration/SKILL.md#find-the-work-you-dont-need-to-do).
+Account for adoption steps, improvements to the user's workflow and remaining costs.
 
 Revisit the framing when implementation, use, or explanation reveals something your initial understanding
 missed. Distinguish real constraints from assumptions carried over from previous approaches or solutions.
@@ -24,6 +24,6 @@ Ask whether a different definition of the problem would better serve the goal or
 explanation exposes a missing action that matters to the task, follow through within scope rather than leaving
 it as a possible follow-up.
 
-Stop when the evidence settles the decision. When necessary evidence is unavailable, identify what is missing
-and qualify the recommendation. Explain the workflow and the reason for the change in plain language, with
-sources for consequential claims.
+Stop when the evidence settles the decision. Follow the
+[evidence rules](../AGENTS.md#verify-dont-fabricate) and explain the workflow and the reason for
+the change in plain language. Cite sources for consequential claims.

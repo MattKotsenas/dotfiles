@@ -9,5 +9,5 @@ silently deleting it.
 
 Write the leanest implementation that meets the task. Avoid speculative machinery and abstractions between
 things that merely resemble each other. Keep one check per concern at a boundary; independent trust or
-concurrency boundaries can require separate checks. Understand what a guard or abstraction protects before
-removing it.
+concurrency boundaries can require separate checks. Before removing a guard or abstraction,
+[check what it protects](chestertons-fence.md).

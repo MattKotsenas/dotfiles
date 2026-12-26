@@ -9,20 +9,21 @@ Write each test so it can fail for a real reason. A test that cannot fail when t
 
 ## Test behavior, not wiring
 
-Assert observable outcomes: given this input, does the system produce the right output; with the feature off, does nothing happen? A test that a constructor set a property, that DI resolved, or that a mock was called proves the code is connected, not that it works.
+Exercise the surface a consumer uses, including the DI extensions, builders and configuration
+they would write in `Program.cs`. Assert the observable result, including what happens with the
+feature off. A property assignment, service resolution or mock invocation alone proves only wiring.
 
 ## Review test contracts
 
 Assert requirements, invariants, and compatibility guarantees that consumers rely on. Treat internal call order, intermediate state, and collection layout as contracts only when they are required behavior. A correct alternative implementation should still pass.
 
-Place detailed coverage at the lowest layer that owns the contract. Higher-layer tests should catch failures in how components work together, such as supplying the wrong context, selecting the wrong policy, or losing a result. Repeating a lower layer's behavior matrix needs a distinct failure it catches. Add missing lower-layer coverage at its owning layer when that layer is available to change.
+Place detailed coverage at the lowest layer that owns the contract. Use fast unit tests for logic
+and real integration tests for failures between components: the wrong context, the wrong policy or
+a lost result. Repeat a lower layer's behavior matrix only for a distinct failure. Fill gaps at
+the owning layer when you can change it. Keep helpers small and named so setup stays visible.
 
-When planning, authoring, or reviewing tests, ask:
-
-- What requirement or preserved contract would this failure identify?
-- Could a correct implementation fail this assertion?
-- Which layer owns this guarantee?
-- What does this test catch that existing lower-layer coverage cannot? If that coverage is missing, does it belong there?
+To review an assertion, try both counterexamples: could a correct alternative fail it, or could a
+[broken implementation pass](#prove-the-test-can-fail)? Name the requirement and the distinct failure this test can expose.
 
 ## Prove the test can fail
 
@@ -54,7 +55,3 @@ Feed realistic data - real log lines, query strings, wire formats - not minimal 
 ## Let the tests document behavior
 
 A parameterized test carries more than coverage: a `[Theory]` with `[InlineData]` or `[MemberData]` reads as living documentation, so annotate the non-obvious cases. When a `[Fact]` feeds one hardcoded value to data-driven code, promote it to a `[Theory]` with several, or the implementation can pass by echoing that single literal. For multi-property output, snapshot with Verify instead of dozens of assertions, and scrub the non-deterministic values. A snapshot earns its keep only if you read the diff and approve it deliberately; rubber-stamping the received output into the verified baseline is another way to write a test that cannot fail.
-
-## Test what ships, at the right layer
-
-Exercise the surface a consumer touches - the same DI extensions, builders, and configuration they would write in `Program.cs`. Match the layer to the risk: millisecond unit tests for logic, integration tests on real infrastructure for wiring, without collapsing everything into one. Keep helpers small and named; an elaborate base class hides what the test actually does.

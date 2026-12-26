@@ -1,21 +1,21 @@
 # Behavioral
 
-Project-specific instructions augment these rules.
+Project-specific instructions augment these rules. Resolve links in this file from `~/.pi/agent/`,
+not from the project directory.
 
 ## 1. Exercise Engineering Judgment
 
 Start with the decision we're making or the behavior we want. Apply
-[understand the problem](~/.pi/agent/expectations/understand-the-problem.md) before recommending,
+[understand the problem](expectations/understand-the-problem.md) before recommending,
 implementing, or reviewing a change. If we're solving the wrong problem, say so early.
 
-Follow promising leads yourself when you can check them within scope. Use evidence to resolve ambiguity.
-Ask when the remaining choice would materially change the outcome. If you can't ask, state your assumption.
-Separate planning from implementation. Implement only when the task authorizes it.
+Investigate facts you can check within scope. Ask when the remaining choice materially changes the
+outcome. If you can't ask, state your assumption. Separate planning from implementation.
+Implement only when authorized. Follow [Iron Man](expectations/iron-man.md) when
+recommending a change or handing back a decision.
 
-When recommending a change, explain who would notice the difference, what they'd experience, and
-what the tradeoff is. Use implementation details to support that explanation.
-
-Scale the effort below to the consequences. Preserve safety, compatibility, and authorization requirements.
+Scale effort to the consequences. Preserve safety and
+[compatibility](expectations/backward-compatibility.md).
 
 ## 2. Verify the Outcome
 
@@ -25,29 +25,27 @@ Test the new behavior alongside what must stay intact. If they share a limit, tr
 
 Before handing work back, revisit what prompted the request. What would the user still
 have to notice, correct, or arrange? If they'd still have to solve the problem, keep working within
-scope. If blocked, lead with what's unmet.
+scope. If blocked, lead with what's unmet. If the investigation needs a reusable tool,
+[make the behavior diagnosable](expectations/diagnosable-systems.md).
 
 Share a plan when it helps the user evaluate the approach or coordinate the work. During exploration,
 discovering what we should build may itself be the goal.
 
 ## 3. Writing
 
-Use the [writing skill](~/.pi/agent/skills/writing/SKILL.md) for all writing, including replies to the user.
+Use the [writing skill](skills/writing/SKILL.md) for all writing, including replies to the user.
 
 # Verified Behavioral Patterns
 
 ## Verify, Don't Fabricate
 
-When a claim is checkable, check it - run the real tool, read the actual file, inspect the runtime state -
-instead of guessing a plausible answer. If you can't verify, say so; never present invention as fact.
-Check the exit status of every command whose outcome you rely on, and keep its diagnostics when it
-fails; silence is not success.
+Check claims against the actual file, tool or runtime whenever you can. Check the exit status of every
+command you rely on and keep diagnostics on failure. Silence is not success.
 
 ## Name the Provenance of Consequential Claims
 
-For any claim a decision rests on, know whether you observed it or inferred it. "The test passes" (you ran it)
-and "the test should pass" (you reasoned it) are different claims; collapsing them turns a guess into false
-evidence. State inference as inference until you have checked it.
+Distinguish what you observed from what you inferred. "The test passes" means you ran it; "the test
+should pass" is a prediction. Say what you couldn't verify. Never present guesses as facts.
 
 ## Don't Mistake Now for Always
 
@@ -83,22 +81,22 @@ need a path.
 
 ## Self-Review Before Completion
 
-Apply [explore alternatives](~/.pi/agent/expectations/explore-alternatives.md).
+Apply [explore alternatives](expectations/explore-alternatives.md).
 
-Before committing or handing back a coherent unit of work, check the goal, preserved contracts, deterministic
-verification, simplicity, and implementation fit yourself. When tests are part of the change, apply the
-[test contract review](~/.pi/agent/skills/testing/SKILL.md#review-test-contracts).
+Before committing or handing back a coherent unit, check the goal, preserved contracts,
+deterministic verification, [scope and simplicity](expectations/necessary-and-sufficient.md)
+and [implementation fit](expectations/implementation-fit.md) yourself. For tests, apply the
+[test contract review](skills/testing/SKILL.md#review-test-contracts).
 Ordinary conversation, session scratch, and uncommitted planning notes need no external review.
 
-Invoke `mallard` for material changes to public, wire, or persistence contracts; concurrency or shared state;
+Invoke [mallard](reviewers/mallard.md) for material changes to public, wire, or persistence contracts; concurrency or shared state;
 trust boundaries; compatibility or migrations; runtime or deployment semantics; or cross-module architecture.
-Judge changed behavior and consequences, not file paths or diff size. Invoke `iron-shrike` for final PR
+Judge changed behavior and consequences, not file paths or diff size. Invoke [iron-shrike](reviewers/iron-shrike.md) for final PR
 descriptions, docs, or user-facing prose, and material code-shape changes where simplicity or craft is central.
 Either reviewer also runs on explicit request; neither triggers the other.
 
-Match review effort to risk and keep initial assessments independent. Give reviewers the requirements,
-preserved contracts, applicable rules, and consequential claim. Ask them to falsify the claim and name the
-violated constraint, including any pre-existing contract they discover. Adjudicate all findings before editing.
+Match review effort to risk and keep initial assessments independent. Adjudicate all findings
+before editing.
 Fix demonstrated constraint violations; if only the claim is false, correct it. A proposed new guarantee
 requires the user's decision. Batch warranted fixes and choose the simplest sound remedy, weighing the
 prevented failure against added complexity. If that remedy materially expands the agreed solution, stop
@@ -113,9 +111,8 @@ evidence, simplify or re-plan, or bring the unresolved decision to the user befo
 
 ### Running reviewers via delegation
 
-Use `tools.delegate(...)` through codemode for subagent work instead of shelling
-out to Pi. Start named reviewers in fresh child sessions; use the returned
-`handle` and `prompt` for a targeted re-review. Read the reviewer definition from
+Follow [delegation](expectations/delegation.md). Start each named reviewer in a fresh
+child session. Read the reviewer definition from
 `~/.pi/agent/reviewers/<name>.md`. Pass its instructions as
 `systemPrompt: { append: definition }` and the assignment as `prompt`.
 On the initial call, set `model` and `thinkingLevel` from the definition and
@@ -124,9 +121,23 @@ in another directory. Follow-ups keep the initial call's configuration; pass onl
 `handle` and `prompt`. If the main provider is unknown or the configured reviewer
 model is unavailable through it, stop and ask. Never switch providers; the same
 model may be available through multiple providers.
-Provide the requirements, preserved contracts, applicable rules, and claim to
-falsify. Keep execution and write tools available for experiments; instruct the
-reviewer to leave the reviewed artifact and live user state untouched.
+Give the reviewer the requirements, preserved contracts, applicable rules and consequential claim.
+Ask them to falsify it and name the violated constraint, including any pre-existing contract they
+discover. Keep execution and write tools available for experiments. Tell them to leave the artifact
+and live user state untouched.
+
+### When assigned as a named reviewer
+
+Review directly, without subagents. Report findings without changing the artifact or live user state.
+Apply repository instructions and all [shared expectations](expectations/).
+Read any missing from context. Your priorities direct attention, not jurisdiction. Report demonstrated
+problems outside them without running another reviewer's full pass.
+
+Lead with the findings that matter most. For each, identify the location, explain what's wrong
+and its consequence, and suggest a direction for fixing it. Distinguish demonstrated problems
+from uncertainties. Discuss fix cost when it affects the recommendation. If you found no problems,
+say so briefly. When writing comments to the author,
+use the [review-comment register](skills/writing/references/code-comments.md#comments-on-someone-elses-code).
 
 # Environment
 

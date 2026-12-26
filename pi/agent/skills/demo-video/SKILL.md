@@ -22,16 +22,13 @@ Load the reference that applies to the current step:
    over disconnected synthetic steps that undercut how the tool is actually used.
 2. Draft the talk track in short beats (5 to 7 beats, roughly 45 to 70 seconds total). Generate the voiceover
    and word timestamps first so visual cuts, highlights, and captions lock to exact spoken timing.
-3. Capture real artifacts from the system being demonstrated. Record live footage for dynamic or streaming
-   behavior, take full-resolution screenshots for dense inspection views, and pull paired outputs (such as
-   terminal output and UI state) from the same run so displayed numbers and state stay consistent.
-4. Assemble the composition in HyperFrames with the captured system as the primary canvas. Draw highlight boxes
-   and short labels directly over the UI regions being discussed, and layer word-synced impact captions along
-   the bottom. Choose a layout that fits the workflow, such as full-screen for a single interface or
-   split-screen when pairing a CLI with a UI (dropping the secondary pane once it becomes idle).
-5. Verify with `npx hyperframes check --json` and inspect a `npx hyperframes snapshot` contact sheet covering
-   every beat before rendering. Fix misaligned boxes, clipped labels, or overlapping captions, then render an
-   H.264/AAC MP4.
+3. [Capture the workflow](references/capture-and-layout.md#recording-real-ui-and-outputs).
+   Keep paired outputs from the same run.
+4. [Choose the layout](references/capture-and-layout.md#layout-patterns) for each beat. Keep the
+   captured system central and time the highlights and captions to the narration.
+5. Run `npx hyperframes check --json` and inspect a `npx hyperframes snapshot` contact sheet covering
+   every beat. Fix misaligned boxes, clipped labels and overlapping captions before
+   [rendering for Teams](references/audio-and-render.md#rendering-and-sharing-in-teams).
 
 ## Style and tone
 

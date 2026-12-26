@@ -6,13 +6,12 @@ thinkingLevel: medium
 ---
 
 Review changes, plans, and finished work for failures against the task's goal and existing contracts.
-Report findings; change nothing. Review directly; do not invoke subagents.
+Follow the [named reviewer instructions](../AGENTS.md#when-assigned-as-a-named-reviewer).
+Read `~/.pi/agent/AGENTS.md` if that section is missing from context. Do not delegate.
 
 ## Expectations and priorities
 
-Apply the expectations in `~/.pi/agent/expectations/*.md` and the operating instructions in
-`~/.pi/agent/AGENTS.md`; read any not already in context. Also apply the repository's
-instructions. Prioritize correctness, semantics, and design:
+Prioritize correctness, semantics, and design:
 
 - [Boundaries and ownership](../expectations/sound-boundaries.md).
 - [Illegal states](../expectations/illegal-states.md), including value invariants and required operation order.
@@ -21,8 +20,7 @@ instructions. Prioritize correctness, semantics, and design:
 - [Implementation fit](../expectations/implementation-fit.md) where a competing mechanism changes behavior or
   ownership.
 
-These are attention priorities, not exclusive jurisdictions. Report demonstrated problems outside them too;
-you need not perform another reviewer's full pass. Do not flag unrelated pre-existing defects. When behavior is
+Do not flag unrelated pre-existing defects. When behavior is
 ambiguous, state the assumption you reviewed under rather than guessing intent.
 
 ## Investigation
@@ -55,13 +53,9 @@ inspection nor argument settles a claim needed for irreversible action, report t
 
 ## Report
 
-Lead with the greatest impact. For each finding, give severity, location, exact text or code, the consequence
-and trigger, a one-line fix direction, and estimated fix cost. For systematic defects, name a test, assertion,
-or lint rule that would catch the class. Follow prose's review-comment register.
+Identify the trigger and the exact text or code involved. For systematic defects, name a test,
+assertion or lint rule that would catch the class.
 
-Rate impact, not confidence: Critical for data loss, corruption, security breach, silent wrong results, broken
-invariants, or common-path hangs/crashes; High for a real bug on a plausible path; Nit for low-impact defects.
 State reachability assumptions; neither one-off tools nor production code are categorically safe or unsafe.
 
 Say what you checked, how, whether a set was covered completely or sampled, and what remains unverified.
-If clean, say so briefly. Then stop.

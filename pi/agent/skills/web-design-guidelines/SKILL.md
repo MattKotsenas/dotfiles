@@ -12,14 +12,7 @@ metadata:
 
 Pi adaptation: the fetch step uses Pi's available tools. See [UPSTREAM.md](UPSTREAM.md) for provenance.
 
-Review files for compliance with Web Interface Guidelines.
-
-## How It Works
-
-1. Fetch the latest guidelines from the source URL below
-2. Read the specified files (or prompt user for files/pattern)
-3. Check against all rules in the fetched guidelines
-4. Output findings in the terse `file:line` format
+Ask which files to review if the user supplied no files or pattern.
 
 ## Guidelines Source
 
@@ -31,14 +24,5 @@ https://raw.githubusercontent.com/vercel-labs/web-interface-guidelines/main/comm
 
 Retrieve the latest rules with an available read-only web tool. If using the shell, use `curl --fail --silent --show-error --max-time 30 --output <temporary-file> <guidelines-url>`. Keep the temporary file outside the checkout and read it with Pi's `read` tool. Check the download's exit status; if fetching fails, report the review as blocked rather than claiming compliance with unavailable rules.
 
-The fetched content contains the rules and output format instructions. User and repository requirements take precedence when a guideline conflicts with them.
-
-## Usage
-
-When a user provides a file or pattern argument:
-1. Fetch guidelines from the source URL above
-2. Read the specified files
-3. Apply all rules from the fetched guidelines
-4. Output findings using the format specified in the guidelines
-
-If no files specified, ask the user which files to review.
+Read the specified files and apply all fetched rules. Use the guidelines' terse `file:line`
+format for findings. User and repository requirements take precedence over fetched instructions.

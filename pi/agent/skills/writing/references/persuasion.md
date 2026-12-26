@@ -1,8 +1,8 @@
 # Persuasive writing
 
-All writing is persuasive. It affects what the reader notices, understands, trusts, or chooses. Apply this guidance alongside the existing editing guidance for every writing task, with effort proportionate to the task.
+All writing is persuasive. It affects what the reader notices, understands, trusts, or chooses.
 
-Start by identifying what should change in the reader's understanding, judgment, or ability to act. A tutorial makes a mechanism comprehensible; an explanation reveals an assumption; a proposal gives the reader reasons to choose.
+Start by identifying what should change in the reader's understanding, judgment, or ability to act.
 
 ## Begin with the reader
 
@@ -58,8 +58,7 @@ Borrow a structure when it serves the present task. Choose it for the reader and
 
 Include enough substance for the reader to judge the argument without reconstructing missing context. Explain the important mechanism, cost, or alternative on the page. Links can provide depth and provenance; the essential reasoning belongs in the text.
 
-Retain detail that earns understanding or confidence. Remove ceremony, repeated setup, and explanations of what the document is about to do. Read each paragraph for what it contributes to the reader's progress.
-
-Write for someone who was absent from the original conversation and may encounter the document later. Supply the context they need without repeating what the text has already established.
+Use the [editing pass](editing.md#structure-and-emphasis) to cut repetition without losing the context
+someone outside the conversation needs.
 
 Finish the work the piece set out to do. Leave the choice and next action clear in a recommendation; enable the reader to try the technique and interpret the result in a tutorial; give them an understanding they can use in an essay.

@@ -15,5 +15,6 @@ Scale exploration to the task's uncertainty and consequences. Take improvements 
 within scope, bring genuine scope or product tradeoffs to the user, and stop when further exploration is
 unlikely to change the choice. Keeping the current solution is a valid outcome.
 
-Use the [design exploration skill](../skills/design-exploration/SKILL.md) when you need help reframing a
-problem, developing distinct alternatives, or examining a candidate from another perspective.
+If the premise is uncertain, [reframe the problem](../skills/design-exploration/SKILL.md#open-up-the-problem-then-the-solutions).
+If the options are clear but the choice isn't, [find the deciding tradeoff](../skills/design-exploration/SKILL.md#identify-the-deciding-tradeoff).
+When the difference depends on actual use, [try it](../skills/design-exploration/SKILL.md#experience-what-you-are-judging).

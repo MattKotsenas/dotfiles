@@ -1,7 +1,6 @@
 # Editing
 
-Apply these guidelines when writing, revising, or reviewing prose, including replies to the user. Examples of
-unwanted wording illustrate problems; do not repeat the mistakes.
+Examples of unwanted wording illustrate problems; do not repeat the mistakes.
 
 ## Reader and task
 
@@ -30,7 +29,7 @@ harder to follow.
 Tell the reader what the result means for their task. Explain any limits on what they can conclude or do
 next.
 
-Compare viable alternatives in their strongest reasonable form.
+Check that the comparison represents [viable alternatives](../../../expectations/explore-alternatives.md) fairly.
 
 Use consistent terminology and established technical names. Explain unfamiliar terms and their role. Do not
 invent labels such as "the configuration trap" or "port drift" and present them as established concepts.

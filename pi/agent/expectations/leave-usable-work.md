@@ -5,7 +5,9 @@ needed to discover, operate, verify, and change it with the artifact that owns t
 operating instruction in the documentation, a design constraint beside the relevant code, and an unresolved
 handoff issue where the next person will find it. Scale the detail to what that person needs.
 
-Consider both someone encountering the work for the first time and a maintainer returning much later.
+Check what a [newcomer](../skills/design-exploration/SKILL.md#start-without-the-conversation)
+and a [returning maintainer](../skills/design-exploration/SKILL.md#hand-it-to-a-maintainer-a-year-from-now)
+would need.
 They should be able to understand important choices and perform ordinary tasks without reconstructing the
 session. An awkward explanation may expose unnecessary concepts or unclear ownership. Improve the design
 when that saves more effort than documenting around it; preserve useful rationale where the design alone

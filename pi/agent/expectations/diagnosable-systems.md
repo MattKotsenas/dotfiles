@@ -7,8 +7,7 @@ Use existing diagnostic tools before building equivalents or adding ad hoc instr
 execution trace, debugger, query, or audit log may already expose the behavior you need to inspect.
 A temporary probe can answer a narrow question; it need not become permanent instrumentation.
 
-If adding a maintained tool exceeds the authorized scope, propose that addition rather than silently
-expanding the task.
+If adding a maintained tool would exceed the authorized scope, [propose it for approval](iron-man.md).
 
 Design systems to account for their behavior. Provide inspectable state and diagnostic or audit events that
 show relevant inputs, decisions, actions, and failures. Keep secrets out of diagnostics, and make collection

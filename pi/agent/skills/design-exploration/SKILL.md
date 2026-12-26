@@ -9,9 +9,9 @@ When the user suggests a mechanism, distinguish what they want to accomplish fro
 already decided. Explore the open questions without reopening settled choices unless new evidence
 changes the tradeoff.
 
-Apply [understand the problem](../../expectations/understand-the-problem.md),
-[explore alternatives](../../expectations/explore-alternatives.md), and
-[leave usable work](../../expectations/leave-usable-work.md) as the expectations governing the work.
+Start with [the user's problem](../../expectations/understand-the-problem.md). Use these techniques
+to [compare alternatives](../../expectations/explore-alternatives.md) and
+[leave usable work](../../expectations/leave-usable-work.md).
 
 The techniques below can be combined and revisited. Choose the ones that could change the decision. Work
 through explanations as reasoning exercises; share the conclusions and tradeoffs the user needs. A stage
@@ -27,10 +27,10 @@ Ask “Where does this project already prevent a similar mistake?” Search beyo
 Verify what the mechanism covers and what must remain allowed. Try the next ordinary change that could
 bypass the rule. Recommend only what's missing. Don't turn a preference into a prohibition.
 
-Check simple cases yourself. When an independent search would save time or keep substantial evidence
-out of the conversation, [delegate that question](../../expectations/delegation.md) while you trace the
-workflow. Give the investigator the original request and relevant facts, not your design. Ask for
-evidence you can verify, not an implementation.
+For an [enforceable rule](../../expectations/enforceable-constraints.md), the search can run
+alongside the workflow trace. If [delegating it](../../expectations/delegation.md), give the
+investigator the original request and relevant facts, not your design. Ask for evidence you can
+verify, not an implementation.
 
 ## Find the work you don't need to do
 
@@ -93,6 +93,11 @@ revising the documentation and handoff material that person needs.
 When the choice depends on usability or maintainability, try a representative action. Use the CLI as a
 caller, consume the API in a small example, inspect the rendered UI and its interactions, or trace a plausible
 extension. Use temporary work when testing a maintenance idea; do not add a speculative feature to the product.
+
+For a new or redesigned UI, use [frontend design](../frontend-design/SKILL.md).
+For a requested [web interface review](../web-design-guidelines/SKILL.md), apply the relevant guidelines.
+If an authorized check requires interacting with an authenticated site and no suitable API exists,
+use [Playwright CLI](../playwright-cli/SKILL.md).
 
 Look at the complete experience as well as local improvements. A cleaner internal component may create
 extra work for callers. A consistent interaction may still feel cumbersome. Treat what you observe and the

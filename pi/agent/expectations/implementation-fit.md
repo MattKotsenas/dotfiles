@@ -8,9 +8,15 @@ Use standard language, framework, and library mechanisms rather than inventing e
 types instead of wrapping a familiar API merely to rename it. A wrapper earns its place when it protects a
 real boundary, such as an anti-corruption layer.
 
+If a wrapper protects a boundary, check [ownership](sound-boundaries.md) and
+[who chooses the policy](policy-and-mechanism.md).
+
 Prefer established local conventions where they differ from ecosystem practice, even where you would write
 them differently. Depart when concrete requirements or evidence warrant it. Passing tests alone does not
 establish repository fit.
+
+Before recommending a contribution instead of a local change,
+[check whether upstream accepts it](../skills/upstream-receptiveness/SKILL.md).
 
 A new mechanism can leave maintainers with two ways to do the same thing. Consider
 [Lava Layer](lava-layer.md) before introducing a replacement.
