@@ -55,12 +55,62 @@ artifact directory and removes its test session.
 
 ## Shared expectations
 
-`agent/expectations/` holds the shared principles and implementation guidance. Each file explains an expectation,
-why it matters, and the circumstances that change the judgment. Use ordinary prose; examples and headings earn
-their place when they clarify the rule. Edit the existing home of a criterion rather than copying it.
+When an agent misses a decision, start with the information it had at the time. Did it lack a rule,
+miss the situation where the rule mattered, or have no way to check? Change the part that failed.
+For example, "automate rule checks" won't tell someone designing a convenience API to look beyond
+today's callers for an existing enforcement mechanism.
 
-`agent/reviewers/` defines review priorities and procedures. Both reviewers apply the full shared set;
-priorities direct attention rather than exclude findings. Dotbot installs both directories under `~/.pi/agent/`.
+The guidance forms a graph of Markdown links. Follow the decision, not a fixed reading order:
+
+- **Principle:** what should hold and why? Give each judgment one home in
+  [expectations](agent/expectations/), including the exception that changes the answer.
+- **Recognition:** what would make someone apply it here? Put that cue where the decision happens.
+  A skill description helps someone find a technique before opening it. A link in an expectation
+  can point to a narrower technique when the situation becomes clear later.
+- **Technique:** how could the agent find out? Keep reusable procedures in
+  [skills](agent/skills/). Link to the relevant section, not just the containing skill.
+
+For example, [a rule future callers could bypass](agent/expectations/enforceable-constraints.md)
+calls for [a search for comparable safeguards](agent/skills/design-exploration/SKILL.md#check-how-a-rule-survives-the-next-change).
+The same design skill helps [someone comparing a proposed tool with existing capabilities](agent/expectations/understand-the-problem.md)
+[find work they can avoid](agent/skills/design-exploration/SKILL.md#find-the-work-you-dont-need-to-do).
+Neither situation requires running every design exercise.
+
+### Where guidance belongs
+
+[AGENTS.md](agent/AGENTS.md) owns operating rules such as authorization, verification and review
+selection. Keep tool-specific safeguards with the tool. Put rules common to both reviewers in the
+[shared review contract](agent/AGENTS.md#when-assigned-as-a-named-reviewer). Each [reviewer definition](agent/reviewers/)
+sets its own priorities and evidence requirements.
+
+### How Pi delivers guidance
+
+Dotbot links `AGENTS.md`, expectations, skills and reviewers under `~/.pi/agent/`.
+The [additional instructions extension](#additional-instructions) supplies the expectations at the
+start of each agent run. Pi lists available skills with their descriptions. The agent reads a skill
+when it recognizes a match. The caller supplies the reviewer's role with the assignment.
+
+Following a Markdown link requires the agent to read the target. Put required safeguards where
+the agent will see them before acting.
+
+### Maintaining the guidance
+
+When correcting recurring behavior, find the instruction that governs the decision and amend it
+there. Wherever the agent needs to recognize that the instruction applies, describe the circumstance
+and link to the action. Keep local adaptations distinct from upstream material and preserve attribution.
+
+Use plain, unique headings for link targets. After a move or rename, check local files and section
+links. With Lychee 0.24.2 on your PATH, run this from `pi/`:
+
+```sh
+lychee --offline --include-fragments=anchor-only --no-progress README.md agent/AGENTS.md agent/expectations agent/reviewers agent/skills
+```
+
+Expect zero errors. External links are excluded. For a missing file or fragment, follow the reported
+source location and update the link or restore the target.
+
+Verify delivery in a fresh session and compare an example that should trigger the guidance with one
+where the agent should leave well enough alone.
 
 ## Additional instructions
 
