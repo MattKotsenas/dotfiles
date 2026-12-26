@@ -1,12 +1,15 @@
 ---
 name: design-exploration
-description: Reframe a problem and explore meaningfully different solutions. Use when making design decisions, when a solution feels disproportionately complicated, or when the user questions the premise, rejects the available choices, or repeatedly asks why an approach is necessary. Includes Double Diamond and hands-on exploration.
+description: Use before choosing a design when the user describes a problem, floats a possible solution, or asks for a capability with several plausible approaches. Revisit the design when new evidence challenges it, the solution grows disproportionately complex, or the user questions the premise. Includes Double Diamond and hands-on exploration.
 ---
 
 # Design exploration
 
-Use this skill when solving the problem has taught you enough to question your current approach, or when a
-choice needs more than incremental refinement. Apply [understand the problem](../../expectations/understand-the-problem.md),
+When the user suggests a mechanism, distinguish what they want to accomplish from what they've
+already decided. Explore the open questions without reopening settled choices unless new evidence
+changes the tradeoff.
+
+Apply [understand the problem](../../expectations/understand-the-problem.md),
 [explore alternatives](../../expectations/explore-alternatives.md), and
 [leave usable work](../../expectations/leave-usable-work.md) as the expectations governing the work.
 
