@@ -67,6 +67,7 @@
       glob: false
       force: true
     ~/.config/wpm: wpm/**
+    ~/.config/yasb: yasb/**
     ~/.copilot/preferences.yaml: copilot/preferences.yaml
     ~/.copilot/measure-twice/config.json: copilot/measure-twice/config.json
     $LOCALAPPDATA/nvim: nvim/**

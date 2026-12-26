@@ -1,0 +1,26 @@
+update_check: false
+theme: cobalt
+bars:
+  main:
+    layout: floating
+    screens: [primary]
+    thickness: 34
+    margin: {top: 6, left: 9, right: 9}
+    reserve_space: true
+    always_on_top: true
+    hide_on_fullscreen: true
+    widgets:
+      left: [Workspaces]
+      center: [WorldClocks]
+      right: [Systray, Battery, Volume]
+  secondary:
+    layout: floating
+    screens: ["*"]
+    thickness: 34
+    margin: {top: 6, left: 9, right: 9}
+    reserve_space: true
+    always_on_top: true
+    hide_on_fullscreen: true
+    widgets:
+      left: [Workspaces]
+      center: [Clock]

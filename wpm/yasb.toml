@@ -1,0 +1,55 @@
+[Unit]
+Name = "yasb"
+Description = "YASB 3 desktop bar"
+Requires = ["komorebi"]
+
+[Service]
+# YASB replaces itself when displays change. Start-Process -Wait tracks
+# the process tree so WPM can still stop the bar after a reload.
+Kind = "Simple"
+Autostart = true
+Restart = "OnFailure"
+RestartSec = 2
+
+[Service.ExecStart]
+Executable = "pwsh.exe"
+Arguments = [
+    "-NoProfile",
+    "-NonInteractive",
+    "-Command",
+    '''
+    $ErrorActionPreference = "Stop"
+    $done = [Threading.EventWaitHandle]::new($false, "ManualReset", "Local\WpmYasbExited")
+    try {
+        $p = Start-Process "$HOME/AppData/Local/Programs/YASB3/yasb.exe" -Wait -PassThru
+        exit $p.ExitCode
+    } finally {
+        $null = $done.Set()
+        $done.Dispose()
+    }
+    ''',
+]
+
+[[Service.ExecStop]]
+# During a display reload yasbc can report success before the new bar
+# opens its pipe. Wait for the process tree, not the CLI exit code.
+Executable = "pwsh.exe"
+Arguments = [
+    "-NoProfile",
+    "-NonInteractive",
+    "-Command",
+    '''
+    $ErrorActionPreference = "Stop"
+    $done = $null
+    if (![Threading.EventWaitHandle]::TryOpenExisting("Local\WpmYasbExited", [ref]$done)) { exit 0 }
+    $elapsed = [Diagnostics.Stopwatch]::StartNew()
+    do {
+        & "$HOME/AppData/Local/Programs/YASB3/yasbc.exe" stop
+        if ($done.WaitOne(400)) { exit 0 }
+    } while ($elapsed.Elapsed.TotalSeconds -lt 8)
+    throw "YASB did not stop within eight seconds"
+    ''',
+]
+
+[Service.Healthcheck.Process]
+DelaySec = 2

@@ -387,7 +387,6 @@ properties:
           - komorebic
           - komorebic-no-console
           - komorebi-gui
-          - komorebi-bar
           - komorebi-shortcuts
     - resource: CargoGit/CargoGitInstall
       dependsOn:

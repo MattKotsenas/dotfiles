@@ -23,6 +23,39 @@ git submodule update --init --recursive
 
 ## Per tool notes
 
+### YASB 3
+
+WPM runs one YASB process for all monitors. Before migrating, stop
+`komorebi-bar-1` and `komorebi-bar-2` with `wpmctl stop` if they're running.
+Exit any standalone YASB instance and leave YASB's own autostart disabled.
+Before running Dotbot, move any existing unmanaged `~/.config/yasb` folder
+to a backup location so its files don't block the links.
+
+Download the [YASB 3 development MSI](https://github.com/amnweb/yasb/releases/tag/dev)
+for your architecture and verify its SHA-256 against the release. On x64,
+extract it into an empty directory from PowerShell:
+
+```pwsh
+$msi = "$HOME\Downloads\yasb-dev-x64.msi"
+$target = "$HOME\AppData\Local\Programs\YASB3"
+$p = Start-Process msiexec -ArgumentList "/a `"$msi`" /qn TARGETDIR=`"$target`"" -Wait -PassThru
+if ($p.ExitCode) { throw "YASB extraction failed: $($p.ExitCode)" }
+```
+
+Dotbot links the configuration under `~/.config/yasb` and the unit under
+`~/.config/wpm`. Start `wpmd` in your interactive session. If it's already
+running, use `wpmctl reload` and `wpmctl start yasb`. Check `wpmctl state`
+for `Running` and look for the workspace number and layout on the left.
+To start the bar at sign-in, arrange for Windows to launch `wpmd` in your
+user session. The unit starts automatically when the daemon starts.
+Use `wpmctl stop yasb` to keep the bar stopped through the current session.
+Check `~/.config/yasb/yasb.log` if the bar doesn't appear.
+
+On each machine, open the chevron beside the battery and Alt-click a tray
+icon to pin or unpin it. Right-click the PowerToys Awake cup for its own
+menu. Choose a duration and enable **Keep screen on** to keep both the
+machine and its display awake.
+
 ### Desknav
 
 Desknav handles desktop shortcuts, pointer control, and hints. Komorebi
