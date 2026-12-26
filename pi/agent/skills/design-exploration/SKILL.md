@@ -32,6 +32,17 @@ out of the conversation, [delegate that question](../../expectations/delegation.
 workflow. Give the investigator the original request and relevant facts, not your design. Ask for
 evidence you can verify, not an implementation.
 
+## Find the work you don't need to do
+
+What can the user already accomplish with the tools they have? Search by what they need to do, not
+just by the attributes of the proposed solution. Check other parts of the workflow and the
+capabilities of existing dependencies.
+
+Before optimizing an existing step, imagine skipping it. What would break? Trace the missing
+information or behavior back through the workflow. An earlier step may already produce it.
+
+Check the alternative against the requirements that matter. What, if anything, is left to build?
+
 ## Open up the problem, then the solutions
 
 Use Double Diamond to separate exploring possibilities from selecting among them, for both the problem
