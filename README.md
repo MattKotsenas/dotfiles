@@ -51,11 +51,6 @@ user session. The unit starts automatically when the daemon starts.
 Use `wpmctl stop yasb` to keep the bar stopped through the current session.
 Check `~/.config/yasb/yasb.log` if the bar doesn't appear.
 
-On each machine, open the chevron beside the battery and Alt-click a tray
-icon to pin or unpin it. Right-click the PowerToys Awake cup for its own
-menu. Choose a duration and enable **Keep screen on** to keep both the
-machine and its display awake.
-
 ### Komorebi motion
 
 Use a version whose `komorebic static-config-schema` includes `ghost_movement`
