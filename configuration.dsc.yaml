@@ -379,9 +379,10 @@ properties:
         # RDP recovery: https://github.com/LGUG2Z/komorebi/pull/1761
         # Cached-container cleanup: https://github.com/LGUG2Z/komorebi/pull/1773
         # Monocle activation: https://github.com/LGUG2Z/komorebi/pull/1772
+        # Ghost border alignment: https://github.com/MattKotsenas/komorebi/commit/4ece821dc7e90f3b278c34e7681fe6bb46790971
         # Includes libz-sys 1.1.33 for RUSTSEC-2026-0544.
         Url: https://github.com/MattKotsenas/komorebi.git
-        Rev: 63609ca06a036dfb66eb8e90b96a11c213aaca35
+        Rev: cdcb5a3b42f5bb1f973e422827845425dabd0d09
         Crates:
           - komorebi
           - komorebic
