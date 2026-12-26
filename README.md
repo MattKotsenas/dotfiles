@@ -31,17 +31,7 @@ Exit any standalone YASB instance and leave YASB's own autostart disabled.
 Before running Dotbot, move any existing unmanaged `~/.config/yasb` folder
 to a backup location so its files don't block the links.
 
-Download the [YASB 3 development MSI](https://github.com/amnweb/yasb/releases/tag/dev)
-for your architecture and verify its SHA-256 against the release. On x64,
-extract it into an empty directory from PowerShell:
-
-```pwsh
-$msi = "$HOME\Downloads\yasb-dev-x64.msi"
-$target = "$HOME\AppData\Local\Programs\YASB3"
-$p = Start-Process msiexec -ArgumentList "/a `"$msi`" /qn TARGETDIR=`"$target`"" -Wait -PassThru
-if ($p.ExitCode) { throw "YASB extraction failed: $($p.ExitCode)" }
-```
-
+`install.ps1` provisions YASB 3 through WinGet DSC on a fresh profile.
 Dotbot links the configuration under `~/.config/yasb` and the unit under
 `~/.config/wpm`. Start `wpmd` in your interactive session. If it's already
 running, use `wpmctl reload` and `wpmctl start yasb`. Check `wpmctl state`

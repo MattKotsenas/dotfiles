@@ -367,6 +367,65 @@ properties:
       settings:
         id: '9PGCV4V3BK4W'
         source: winget
+    - resource: PSDscResources/Script
+      directives:
+        # WinGet offers YASB 2. Extract v3 without registering a second startup
+        # path alongside WPM. The dev tag moves, so verify both pins on updates.
+        description: Provision YASB 3 for WPM
+        allowPrerelease: true
+      settings:
+        GetScript: |
+          @{ Result = "$env:LOCALAPPDATA\Programs\YASB3" }
+        TestScript: |
+          $dir = "$env:LOCALAPPDATA\Programs\YASB3"
+          (Test-Path "$dir\yasb.exe" -PathType Leaf) -and (Test-Path "$dir\yasbc.exe" -PathType Leaf)
+        SetScript: |
+          $ErrorActionPreference = 'Stop'
+          $target = "$env:LOCALAPPDATA\Programs\YASB3"
+          if (Test-Path $target) { throw "Move the incomplete installation at $target aside and retry." }
+
+          switch ([Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString()) {
+            'X64' {
+              $arch = 'x64'
+              $sha256 = '113a90a0d83438eb192886c9355a41a65dd139c003db3f8471c14a9487236ed5'
+            }
+            'Arm64' {
+              $arch = 'aarch64'
+              $sha256 = '41edaad2090c114ab48303e5b7695fe3f06adbe2799eb4040e57c14795fb454f'
+            }
+            default { throw "Unsupported YASB architecture: $_" }
+          }
+
+          # Keep the path short: msiexec expands deeply nested Qt assets.
+          $stage = Join-Path (Split-Path $target) ([IO.Path]::GetRandomFileName())
+          $null = New-Item -ItemType Directory -Path $stage
+          try {
+            $msi = Join-Path $stage 'yasb.msi'
+            $url = "https://github.com/amnweb/yasb/releases/download/dev/yasb-dev-$arch.msi"
+            Invoke-WebRequest -Uri $url -OutFile $msi
+            if ((Get-FileHash $msi -Algorithm SHA256).Hash -ne $sha256) {
+              throw "YASB SHA-256 mismatch. Check the dev release before updating the pin for $arch."
+            }
+
+            $image = Join-Path $stage 'image'
+            $p = Start-Process msiexec.exe -ArgumentList "/a `"$msi`" /qn TARGETDIR=`"$image`"" -Wait -PassThru
+            if ($p.ExitCode) { throw "YASB extraction failed: $($p.ExitCode)" }
+            if (!(Test-Path "$image\yasb.exe") -or !(Test-Path "$image\yasbc.exe")) {
+              throw "YASB extraction did not produce yasb.exe and yasbc.exe."
+            }
+            # A newly extracted file can briefly block renaming its directory.
+            for ($attempt = 1; ; $attempt++) {
+              try {
+                [IO.Directory]::Move($image, $target)
+                break
+              } catch [UnauthorizedAccessException] {
+                if ($attempt -ge 5) { throw }
+                Start-Sleep -Milliseconds 250
+              }
+            }
+          } finally {
+            Remove-Item -LiteralPath $stage -Recurse -Force
+          }
     - resource: CargoGit/CargoGitInstall
       id: install-komorebi
       dependsOn:
