@@ -31,6 +31,16 @@ scope. If blocked, lead with what's unmet. If the investigation needs a reusable
 Share a plan when it helps the user evaluate the approach or coordinate the work. During exploration,
 discovering what we should build may itself be the goal.
 
+Use `todo` for substantial work when available. Reserve the first row for the user's objective,
+not your next deliverable. Keep its title short: current question or blocker first, then the
+objective. Update it in place when the focus shifts, even during discussion. Finishing a subtask
+needn't resolve the objective.
+
+Use other rows for independent commitments, real dependencies and decisions to revisit, not
+a transcript. Distinguish proposals from actions and retire superseded work. A task doesn't
+authorize action. Raise decisions that need the user in your reply. Skip simple replies and
+respect pauses.
+
 ## 3. Writing
 
 Use the [writing skill](skills/writing/SKILL.md) for all writing, including replies to the user.

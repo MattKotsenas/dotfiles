@@ -17,7 +17,8 @@
     "npm:pi-vim-editor@0.10.0",
     "git:github.com/otahontas/pi-coding-agent-catppuccin",
     "npm:pi-exit",
-    "npm:pi-simple-snippets"
+    "npm:pi-simple-snippets",
+    "npm:@juicesharp/rpiv-todo@2.16.0"
   ],
   "piSimpleSnippets": {
     "expandOnCompletion": true,
