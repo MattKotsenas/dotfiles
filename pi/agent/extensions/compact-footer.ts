@@ -1,5 +1,9 @@
 import type { ExtensionAPI, ExtensionContext, MessageEndEvent } from "@earendil-works/pi-coding-agent";
 
+import { sessionPanel, showContext } from "./footer/context.ts";
+import { adaptiveStatus } from "./shared/rail.ts";
+import { registerPanel } from "./shared/workbench.ts";
+
 const providerIcons = new Map([
   ["openai", "\uEC81"],
   ["openai-codex", "\uEC81"],
@@ -14,12 +18,21 @@ function formatCapacity(tokens: number): string {
 }
 
 export default function (pi: ExtensionAPI) {
+  const status = adaptiveStatus(pi);
+  const open = (ctx: ExtensionContext) => showContext(ctx, pi.getSettings().cacheWarming ?? "idle");
+  registerPanel(pi, 30, (ctx) => sessionPanel(ctx, () => void open(ctx)));
+  pi.registerCommand("context-details", {
+    description: "Inspect cache usage and compactions",
+    handler: async (_, ctx) => {
+      if (ctx.mode === "tui") await open(ctx);
+    },
+  });
   const published = new Map<string, string | undefined>();
 
   function publish(ctx: ExtensionContext, key: string, value: string | undefined) {
     if (published.has(key) && published.get(key) === value) return;
     published.set(key, value);
-    ctx.ui.setStatus(key, value);
+    status(ctx, key, value);
   }
 
   function refreshModel(ctx: ExtensionContext) {

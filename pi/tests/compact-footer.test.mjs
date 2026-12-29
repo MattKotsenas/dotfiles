@@ -21,7 +21,12 @@ function harness(mode = "tui", override = "1") {
       },
     },
   };
-  compactFooter({ on: (event, handler) => handlers.set(event, handler), getThinkingLevel: () => "low" });
+  compactFooter({
+    events: { on() {} },
+    registerCommand() {},
+    on: (event, handler) => handlers.set(event, handler),
+    getThinkingLevel: () => "low",
+  });
   return {
     ctx,
     statuses,

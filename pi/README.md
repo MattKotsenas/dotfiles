@@ -169,6 +169,36 @@ Use psmux copy mode to select and copy the visible result. Dialogs suspend brows
 bindings. Escape leaves BROWSE and continues through the editor's usual Escape
 handling. Other browse keystrokes cannot edit or submit the draft.
 
+### Workbench
+
+Run `npm ci` in `pi/` before loading the linked extensions. When an update adds
+extension files, rerun `./install.ps1` from the repository root before `/reload`.
+Dotbot links individual files, so reloading alone won't discover new ones.
+
+The Work extension registers the pinned `@juicesharp/rpiv-todo` package itself.
+Don't also install it in Pi.
+If the package is missing, Pi starts without Work. Run `npm ci` in `pi/`, then `/reload`.
+
+In fullscreen terminals at least 100 columns wide and 30 rows tall, the sidebar
+shows work, cost, context and model. In smaller terminals, work appears above the
+editor and Powerline shows the other readings.
+
+- Click a task or run `/work`. Outcomes stay above the list as you move with
+  ↑/↓ or j/k. Esc closes the inspector. The counts show all steps (∑), completed (■),
+  dropped (×) and in progress (◧). Outcomes are separate. `/todos` opens the tracker’s own list.
+- Click Cost to switch between individual activity costs and cumulative spending.
+  Both include work on abandoned branches. Use `/cost` for checkpoints and details.
+- Click Context or run `/context-details`. Cache hits are the share of prompt
+  tokens read from cache, for the latest assistant request and across the active
+  branch. The flyout also shows compactions and cache refreshes on that branch.
+  Use `/session` for live warming status and token totals.
+
+After Pi or tracker upgrades, check that a task survives `/reload`, still opens
+on click and appears only once after resizing across the threshold. The workbench
+reads Pi’s internal fullscreen layout root. Work replaces the tracker’s overlay
+through its registration function. The inline view works without a layout root.
+After changing Pi’s TUI mode in settings, run `/reload` to remount the layout.
+
 ### Integration and validation
 
 Load packages in this order: `powerline-chrome`, `vim-navigation`,

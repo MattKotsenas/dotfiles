@@ -11,6 +11,9 @@
     "types": ["node"]
   },
   "include": [
+    "agent/extensions/workbench/*.ts",
+    "agent/extensions/work/*.ts",
+    "agent/extensions/footer/*.ts",
     "agent/extensions/delegation/*.ts",
     "agent/extensions/openai-quota-resume/*.ts",
     "agent/extensions/workspace/*.ts",

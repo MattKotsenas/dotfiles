@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { dirname, join } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
 import { test } from "node:test";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import compactFooter from "../agent/extensions/compact-footer.ts";
 import cost from "../agent/extensions/cost/index.ts";
 import { COST_ENTRY, checkpointRecord, footerRecord } from "../agent/extensions/cost/model.ts";
@@ -26,6 +26,7 @@ test("one cost writer matches Pi totals while compact footer retains model/conte
   const writes = [];
   const ledger = sdk.SessionManager.inMemory();
   const api = {
+    events: sdk.createEventBus(),
     on(event, handler) {
       const registered = handlers.get(event) ?? [];
       registered.push(handler);
@@ -63,6 +64,10 @@ test("one cost writer matches Pi totals while compact footer retains model/conte
   t.after(() => refresh("session_shutdown"));
   check(0);
   const root = ledger.appendMessage({ ...ai.fauxAssistantMessage("root"), usage: usage(0.125) });
+  check(0.125);
+  api.events.emit("workbench:visible", true);
+  for (const key of ["compact-model", "compact-context", "compact-cost"]) assert.equal(statuses.get(key), undefined);
+  api.events.emit("workbench:visible", false);
   check(0.125);
   const abandoned = ledger.appendMessage({
     ...ai.fauxAssistantMessage("billed failure", { stopReason: "error" }),
@@ -116,7 +121,12 @@ test("one cost writer matches Pi totals while compact footer retains model/conte
 test("compact footer never publishes or clears another extension's cost status", () => {
   const handlers = new Map();
   const writes = [];
-  compactFooter({ on: (event, handler) => handlers.set(event, handler), getThinkingLevel: () => "off" });
+  compactFooter({
+    events: sdk.createEventBus(),
+    registerCommand() {},
+    on: (event, handler) => handlers.set(event, handler),
+    getThinkingLevel: () => "off",
+  });
   const ctx = { mode: "tui", ui: { setStatus: (...args) => writes.push(args) }, getContextUsage: () => undefined };
   handlers.get("session_start")({}, ctx);
   handlers.get("session_shutdown")({}, ctx);

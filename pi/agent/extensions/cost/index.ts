@@ -1,7 +1,10 @@
 import { randomUUID } from "node:crypto";
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
+import { adaptiveStatus } from "../shared/rail.ts";
+import { registerPanel } from "../shared/workbench.ts";
 import { project, unfinishedTurns } from "./ledger.ts";
-import { COST_ENTRY, checkpointRecord, cleanText, costRecord, footerRecord, type CostSnapshot } from "./model.ts";
+import { COST_ENTRY, type CostSnapshot, checkpointRecord, cleanText, costRecord, footerRecord } from "./model.ts";
+import { costPanel } from "./panel.ts";
 import { CostView } from "./view.ts";
 
 interface Cursor {
@@ -12,6 +15,12 @@ interface PreparedTurn extends Cursor {
 }
 
 export default function (pi: ExtensionAPI) {
+  const status = adaptiveStatus(pi);
+  let redraw: (() => void) | undefined;
+  registerPanel(pi, 20, (ctx, tui) => {
+    redraw = () => tui.requestRender(true);
+    return costPanel(ctx, tui, () => snapshots.get(undefined));
+  });
   let pendingInput: Cursor | undefined;
   let precompact: Cursor | undefined;
   let prepared: PreparedTurn | undefined;
@@ -54,8 +63,9 @@ export default function (pi: ExtensionAPI) {
     if (!hasPublished || value !== published) {
       hasPublished = true;
       published = value;
-      ctx.ui.setStatus("compact-cost", value);
+      status(ctx, "compact-cost", value);
     }
+    if (previous !== signature) redraw?.();
     if (previous !== signature && popup) {
       popup.invalidate();
       popup.redraw();
@@ -176,6 +186,7 @@ export default function (pi: ExtensionAPI) {
   pi.on("thinking_level_select", update);
   pi.on("session_info_changed", update);
   pi.on("session_shutdown", (_event, ctx) => {
+    redraw = undefined;
     stop();
     resetTurn();
     popup = undefined;
