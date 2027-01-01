@@ -91,6 +91,21 @@ without `.jsonl`. Parent history stores the child references, initial configurat
 and usage cursors. Child files stay outside Pi's parent-session continuation candidates.
 These files contain conversation data and should be protected like the parent session.
 
+## Reconstructing delegation history
+
+The start and result `delegation.child.v1` checkpoints share a `toolCallId`.
+Their timestamps mark the invocation boundaries. Use the ID to find the
+nested call on Pi's outer tool result. The child handle stays the same across
+follow-ups. Cleanup checkpoints omit the ID, and older checkpoints may lack it.
+
+Each checkpoint's `reportedEntryCount` is an offset into the child session's
+entries in file order, excluding the header. Sum usage from the start offset
+(inclusive) to the result offset (exclusive) to recover the usage the child
+returned. Use it to split the outer result's aggregate usage only for a
+finished nested call whose usage Pi recorded unchanged. Keep the outer result
+as the source of the parent total. Missing boundaries, missing child files,
+and unfinished nested calls leave the split incomplete.
+
 A follow-up loads the conversation into a fresh child runtime using the saved
 cwd, provider/model, thinking level, and explicit prompt/tool choices. Discovery uses
 current settings, extensions, trust decisions, and credentials. Missing files, malformed

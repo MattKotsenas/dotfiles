@@ -22,7 +22,9 @@ export type ChildRecord = {
   thinkingLevel: ExtensionContext["thinkingLevel"];
   reportedEntryCount: number;
   leafId: string | null;
+  toolCallId?: string;
 };
+
 export function openChild(record: ChildRecord): SessionManager {
   if (!record.sessionFile || !existsSync(record.sessionFile))
     throw new Error("Delegated conversation file is missing or empty");

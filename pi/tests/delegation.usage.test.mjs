@@ -1,8 +1,11 @@
 import assert from "node:assert/strict";
 import { once } from "node:events";
+import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { describe, test } from "node:test";
+import { usageSince } from "../agent/extensions/shared/usage.ts";
 import { answer, fixture, invoke } from "./delegation/fixture.mjs";
+import { sdk } from "./delegation/sdk.mjs";
 import { network, usage } from "./delegation/usage-provider.mjs";
 
 const providerModule = fileURLToPath(new URL("./delegation/usage-provider.mjs", import.meta.url));
@@ -103,6 +106,89 @@ describe("delegation incremental usage", { concurrency: false }, () => {
       charged(parent, units);
     }
     stats(parent, 39);
+  });
+
+  test("the saved parent links concurrent delegates and a follow-up to their shares of the tool charges", {
+    timeout: 20000,
+  }, async (t) => {
+    const { parent } = await fixture(t, { providerModule, persisted: true });
+    const batch = await script(
+      parent,
+      `const [first, second] = await Promise.all([
+        tools.delegate(${JSON.stringify(start)}),
+        tools.delegate({ prompt: "Read note.txt", tools: ["read"] })
+      ]);
+      text([first.details.handle, second.details.handle]);`,
+    );
+    assert.equal(Boolean(batch.isError), false, text(batch));
+    const handles = JSON.parse(text(batch).split("\nOutput:\n")[1]);
+    assert.notEqual(handles[0], handles[1]);
+    assert.equal(answer(await invoke(parent, { handle: handles[0], prompt: "Recall" })), "Remember violet");
+
+    const file = await readFile(parent.sessionManager.getSessionFile(), "utf8");
+    const entries = file.trimEnd().split("\n").map(JSON.parse);
+    const checkpoints = entries.filter((entry) => entry.customType === "delegation.child.v1");
+    const results = entries.flatMap((entry) => (entry.message?.toolName === "codemode" ? [entry.message] : []));
+
+    for (const [result, expected] of [
+      [
+        results[0],
+        [
+          [handles[0], 7],
+          [handles[1], 8],
+        ],
+      ],
+      [results[1], [[handles[0], 11]]],
+    ]) {
+      const calls = result.nestedCalls.calls.filter((call) => call.name === "delegate");
+      assert.equal(calls.length, expected.length);
+      const callIds = new Set(calls.map((call) => call.id));
+      let attributed = 0;
+      for (const [handle, units] of expected) {
+        const boundaries = checkpoints
+          .map((entry) => entry.data)
+          .filter((data) => data.handle === handle && callIds.has(data.toolCallId));
+        assert.equal(boundaries.length, 2, "the saved Pi call ID must link to both invocation boundaries");
+        const [begin, end] = boundaries;
+        assert.equal(begin.status, "running");
+        assert.equal(end.status, "completed");
+        assert.equal(end.toolCallId, begin.toolCallId);
+        callIds.delete(end.toolCallId);
+
+        const ledger = sdk.SessionManager.open(end.sessionFile).getEntries();
+        const throughResult = ledger.slice(0, end.reportedEntryCount);
+        const delta = usageSince({ getEntries: () => throughResult }, begin.reportedEntryCount);
+        assert.deepEqual(delta, usage(units));
+        attributed += delta.cost.total;
+      }
+      assert.equal(callIds.size, 0, "every delegate call must match exactly one child invocation");
+      assert.equal(attributed, result.usage.cost.total);
+    }
+    stats(parent, 26);
+  });
+
+  test("a failed result checkpoint write leaves no usage boundary to replay", { timeout: 20000 }, async (t) => {
+    const { parent } = await setup(t);
+    const manager = parent.sessionManager;
+    const append = manager.appendCustomEntry.bind(manager);
+    let rejectedWrite = false;
+    manager.appendCustomEntry = (type, data) => {
+      if (type === "delegation.child.v1" && data.status === "completed" && !rejectedWrite) {
+        rejectedWrite = true;
+        throw new Error("cannot save result checkpoint");
+      }
+      return append(type, data);
+    };
+
+    const result = await rejected(parent, start, /cannot save result checkpoint/);
+    assert(rejectedWrite, "the result checkpoint write must fail to exercise this path");
+    const call = result.nestedCalls.calls.find((call) => call.name === "delegate");
+    assert.equal(call.status, "error");
+    const linked = manager
+      .getEntries()
+      .filter((entry) => entry.customType === "delegation.child.v1" && entry.data.toolCallId === call.id);
+    assert.equal(linked.length, 1, "the rejected write must not leave a replayable result");
+    assert.equal(linked[0].data.status, "running");
   });
 
   for (const throws of [false, true]) {

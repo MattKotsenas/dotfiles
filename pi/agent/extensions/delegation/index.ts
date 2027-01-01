@@ -142,7 +142,7 @@ export default function delegation(pi: ExtensionAPI): void {
     const errors = results.filter((error) => error !== undefined);
     if (errors.length) throw new AggregateError(errors, errors.map(String).join("; "));
   };
-  const save = (child: Child) => {
+  const save = (child: Child, toolCallId?: string) => {
     if (child.live) {
       const session = child.live.session;
       child.record.leafId = session.sessionManager.getLeafId();
@@ -152,7 +152,7 @@ export default function delegation(pi: ExtensionAPI): void {
         child.record.model = session.model.id;
       }
     }
-    pi.appendEntry(entryType, { ...child.record });
+    pi.appendEntry(entryType, { ...child.record, toolCallId });
   };
   pi.on("session_start", (_event, ctx) => {
     children.clear();
@@ -216,7 +216,7 @@ export default function delegation(pi: ExtensionAPI): void {
     namespace,
     parameters,
     outputSchema: resultSchema,
-    async execute(_id, params, signal, _onUpdate, ctx) {
+    async execute(toolCallId, params, signal, _onUpdate, ctx) {
       signal?.throwIfAborted();
       assertReady();
       if (
@@ -292,16 +292,20 @@ export default function delegation(pi: ExtensionAPI): void {
       stop.signal.addEventListener("abort", abort, { once: true });
       const forwardAbort = () => stop.abort();
       signal?.addEventListener("abort", forwardAbort, { once: true });
+      let resultCallId: string | undefined = toolCallId;
       const reportUsage = () => {
         const ledger = active.live?.session.sessionManager ?? manager;
         const usage = usageSince(ledger ?? SessionManager.inMemory(ctx.cwd), active.record.reportedEntryCount);
         if (ledger) active.record.reportedEntryCount = ledger.getEntryCount();
-        save(active);
+        const callId = resultCallId;
+        // If saving fails, the error path reports from the advanced cursor.
+        resultCallId = undefined;
+        save(active, callId);
         return usage;
       };
       try {
         let answer = "";
-        save(child);
+        save(child, toolCallId);
         if (!child.live) {
           if (!manager) {
             manager = openChild(child.record);
