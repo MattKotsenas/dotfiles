@@ -29,6 +29,13 @@
   "stackbar": {
     "mode": "Never"
   },
+  "ignore_rules": [
+    {
+      "kind": "Class",
+      "matching_strategy": "Equals",
+      "id": "Awake.MessageWindow"
+    }
+  ],
   "manage_rules": [
     {
       "kind": "Title",
