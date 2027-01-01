@@ -1,5 +1,45 @@
 # Pi
 
+## Private settings and model overrides
+
+Install the dotfiles and `jq` first. Git loads [the Pi filters](../git/pi-private.gitconfig)
+for `Projects/dotfiles` at the root of any Windows drive. In other clones, back up
+and remove any existing device ID before updating: the global filter no longer protects it.
+Add the clone's exact Git directory to the conditional includes in
+[user.gitconfig](../git/user.gitconfig). Verify both filters before adding private values:
+
+```sh
+git config --show-origin --get-regexp '^filter\.pi-.*\.(clean|smudge)$'
+```
+
+Keep these optional files under `~/.pi/agent/`, outside the checkout:
+
+- `settings.private.json`: an object with just `deviceId`. If Pi generates an ID,
+  copy it here before the next checkout that replaces settings. Keep it machine-specific.
+- `models.private.json`: use the same `providers` and `modelOverrides` structure
+  as Pi. Only fields stripped by the clean filter can go in this file.
+
+Git restores these values when it writes the corresponding files. To apply a
+private edit immediately, first stage any public edits and back up the device ID.
+Then run from the repository root in Git Bash:
+
+```sh
+(
+    set -e
+    git diff --exit-code --stat -- pi/agent/settings.json pi/agent/models.json
+    out=$(mktemp)
+    trap 'rm -f "$out"' EXIT
+    for f in pi/agent/settings.json pi/agent/models.json; do
+        git cat-file --filters ":$f" > "$out"
+        cp "$out" "$f"
+    done
+)
+```
+
+Edit public settings normally in Pi. Git strips the private fields and prunes
+empty overrides and providers when staging. Check `git diff --cached` before committing:
+a client without the configured filters can stage private values.
+
 ## Workspace
 
 [`agent/extensions/workspace`](agent/extensions/workspace/README.md) provides `/cd` to move the

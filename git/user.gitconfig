@@ -15,10 +15,8 @@
         reflogExpireUnreachable = 90.days
 [rerere]
         enabled = true
-[filter "pi-settings"]
-        clean = "jq 'del(.deviceId)'"
-        smudge = cat
-        required = true
+[includeIf "gitdir/i:?:/Projects/dotfiles/.git"]
+        path = ./pi-private.gitconfig
 [pull]
         ff = only
 [stash]

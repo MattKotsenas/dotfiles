@@ -1,0 +1,18 @@
+[filter "pi-settings"]
+        required = true
+        clean = "jq -e 'del(.deviceId)'"
+        smudge = "f=\"$HOME/.pi/agent/settings.private.json\"; if test -e \"$f\"; then \
+                jq -e --slurpfile p \"$f\" 'select($p | length == 1) | . * ($p[0] | select(keys == [\"deviceId\"] and (.deviceId | strings | length > 0)))'; \
+                else cat; fi"
+[filter "pi-models"]
+        required = true
+        clean = "jq -e 'del(.providers[].modelOverrides[]?.cost) | \
+                del(.providers[].modelOverrides[]? | select(. == {})) | \
+                del(.providers[].modelOverrides | select(. == {})) | \
+                del(.providers[] | select(. == {}))'"
+        smudge = "f=\"$HOME/.pi/agent/models.private.json\"; if test -e \"$f\"; then \
+                jq -e --slurpfile p \"$f\" 'select($p | length == 1) | . * ($p[0] | \
+                select(keys == [\"providers\"] and (.providers | type == \"object\") and \
+                all(.providers[]; keys == [\"modelOverrides\"] and (.modelOverrides | type == \"object\") and \
+                all(.modelOverrides[]; keys == [\"cost\"] and (.cost | type == \"object\")))))'; \
+                else cat; fi"
