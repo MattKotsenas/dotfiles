@@ -159,7 +159,6 @@ describe("delegation policy and cooperative cancellation", { concurrency: false 
 
   test("late child usage reaches parent totals after codemode cancellation", {
     timeout: 20000,
-    skip: "Codemode cancellation does not wait for child cleanup; late usage reporting needs Pi #11224.",
   }, async (t) => {
     let releaseTool, releaseCleanup;
     t.after(() => {
@@ -190,7 +189,9 @@ describe("delegation policy and cooperative cancellation", { concurrency: false 
     await cancelling;
     const result = await running;
     assert.equal(result.isError, true, text(result));
+    assert.equal(result.nestedCalls.calls.find((call) => call.name === "delegate").status, "unfinished");
     assert.equal(await readFile(join(cwd, "probe-effects"), "utf8"), "entered\n");
+    assertSessionTotals(parent, usage(7));
     releaseCleanup();
     assert.deepEqual(
       (await finished.promise).usage,

@@ -24,7 +24,7 @@ function charged(parent, units) {
   assert.deepEqual(outer(parent).usage, usage(units), "outer codemode must carry the complete native delegate usage");
 }
 
-function stats(parent, units) {
+function stats(parent, units, lateUsage) {
   // Read actual parent assistant messages so their model costs cannot masquerade as delegate usage.
   const assistants = parent.messages.filter((message) => message.role === "assistant");
   assert(assistants.length > 0);
@@ -33,7 +33,7 @@ function stats(parent, units) {
     if (message.stopReason === "toolUse" || message.stopReason === "stop") {
       assert.deepEqual(message.usage, usage(message.stopReason === "toolUse" ? 1 : 2));
     } else {
-      assert.equal(message.stopReason, "error", "SDK may synthesize an unbilled assistant error after abort");
+      assert(["aborted", "error"].includes(message.stopReason), "SDK may synthesize an unbilled response after abort");
       for (const key of ["input", "output", "cacheRead", "cacheWrite", "totalTokens"])
         assert.equal(message.usage[key], 0);
       for (const value of Object.values(message.usage.cost)) assert.equal(value, 0);
@@ -55,10 +55,11 @@ function stats(parent, units) {
     "session token stats must include delegated work exactly once",
   );
   assert.equal(actual.cost, expected.cost.total, "session cost must include delegated work exactly once");
-  assert.equal(
-    parent.sessionManager.getEntries().filter((entry) => entry.type === "usage").length,
-    0,
-    "delegate usage belongs on the outer tool result, without manual parent appendUsage",
+  const standalone = parent.sessionManager.getEntries().filter((entry) => entry.type === "usage");
+  assert.deepEqual(
+    standalone.map((entry) => entry.usage),
+    lateUsage ? [lateUsage] : [],
+    "only usage Pi missed belongs in a separate ledger entry",
   );
 }
 
@@ -270,16 +271,30 @@ describe("delegation incremental usage", { concurrency: false }, () => {
 
   test("cancellation carries reported partial usage once and retains the conversation", {
     timeout: 20000,
-    skip: "Codemode cancellation does not wait for child cleanup; late usage reporting needs Pi #11224.",
   }, async (t) => {
+    let releaseResult;
+    t.after(() => releaseResult?.());
     const { parent } = await setup(t);
     const first = await invoke(parent, start);
     const waiting = new AbortController();
     t.after(() => waiting.abort());
     const pending = once(network, "pending", { signal: waiting.signal });
+    const beforeSave = once(network, "before-unfinished-result", { signal: waiting.signal });
+    const finished = Promise.withResolvers();
+    t.after(
+      parent.subscribe((event) => {
+        if (
+          event.type === "tool_execution_end" &&
+          event.toolName === "delegate" &&
+          event.result.details?.handle === first.details.handle
+        ) {
+          finished.resolve(event.result);
+        }
+      }),
+    );
     const running = script(
       parent,
-      `${call({ handle: first.details.handle, prompt: "Wait for network" })}; text("UNEXPECTED_SUCCESS");`,
+      `${call({ prompt: "Remember amber", tools: [] })}; ${call({ handle: first.details.handle, prompt: "Wait for network" })}; text("UNEXPECTED_SUCCESS");`,
     );
     const stage = await Promise.race([
       pending.then(([request]) => ({ request })),
@@ -287,13 +302,90 @@ describe("delegation incremental usage", { concurrency: false }, () => {
     ]);
     assert(stage.request, `provider gate must precede completion: ${stage.result && text(stage.result)}`);
     assert.deepEqual(stage.request.usage, usage(23), "the provider has reported billed partial work before abort");
-    await parent.abort();
+    const cancelling = parent.abort();
+    const [release] = await Promise.race([
+      beforeSave,
+      running.then(() => {
+        throw new Error("Pi settled without reaching the result persistence gate");
+      }),
+    ]);
+    releaseResult = release;
+    try {
+      assert.deepEqual((await finished.promise).usage, usage(23));
+      assert.equal(parent.sessionManager.getEntries().filter((entry) => entry.type === "usage").length, 0);
+    } finally {
+      release();
+    }
+    await cancelling;
     const result = await running;
     assert.equal(result.isError, true, text(result));
-    charged(parent, 23);
-    stats(parent, 30);
+    assert.deepEqual(result.usage, usage(7), "the other delegate was already counted on the outer result");
+    stats(parent, 37, usage(23));
     assert.equal(answer(await invoke(parent, { handle: first.details.handle, prompt: "Recall" })), "Remember violet");
     charged(parent, 11);
-    stats(parent, 41);
+    stats(parent, 48, usage(23));
+  });
+
+  test("a later unfinished call with a reused ID cannot charge an earlier delegate twice", {
+    timeout: 20000,
+  }, async (t) => {
+    let release;
+    t.after(() => release?.());
+    const { parent } = await setup(t);
+    const held = once(network, "before-delegate", { signal: t.signal });
+    const codes = [`${call(start)};`, `${call({ prompt: "Hold before execution" })};`];
+    const running = parent.prompt(`ACCEPTANCE_REPEAT_ID:${JSON.stringify(codes)}`);
+    [release] = await Promise.race([
+      held,
+      running.then(() => {
+        throw new Error("Pi settled without entering the second delegate");
+      }),
+    ]);
+
+    await parent.abort();
+    await running;
+    const [completed, cancelled] = parent.messages.filter(
+      (message) => message.role === "toolResult" && message.toolName === "codemode",
+    );
+    const [completedCall] = completed.nestedCalls.calls;
+    const [cancelledCall] = cancelled.nestedCalls.calls;
+    assert.equal(cancelledCall.id, completedCall.id, "Pi must reuse the nested ID across model turns");
+    assert.equal(completedCall.status, "ok");
+    assert.equal(cancelledCall.status, "unfinished");
+    assert.deepEqual(completed.usage, usage(7));
+    release();
+    stats(parent, 7);
+  });
+
+  test("a late result after rewind cannot put a charge on another path", { timeout: 20000 }, async (t) => {
+    let release;
+    t.after(() => release?.());
+    const { parent } = await fixture(t, { providerModule, persisted: true });
+    const first = await invoke(parent, start);
+    const earlier = parent.sessionManager.getLeafId();
+    const pending = once(network, "pending", { signal: t.signal });
+    const beforeResult = once(network, "before-delegate-result", { signal: t.signal });
+    const finished = Promise.withResolvers();
+    t.after(
+      parent.subscribe((event) => {
+        if (event.type === "tool_execution_end" && event.toolName === "delegate" && event.isError) {
+          finished.resolve(event.result);
+        }
+      }),
+    );
+    const running = script(parent, `${call({ handle: first.details.handle, prompt: "Wait for network" })};`);
+    await pending;
+    await parent.abort();
+    const cancelled = await running;
+    assert.equal(cancelled.nestedCalls.calls.find((call) => call.name === "delegate").status, "unfinished");
+    [release] = await beforeResult;
+
+    // A follow-up waits for child cleanup, without releasing the suspended parent hook.
+    assert.equal(answer(await invoke(parent, { handle: first.details.handle, prompt: "Recall" })), "Remember violet");
+    assert.equal((await parent.navigateTree(earlier)).cancelled, false);
+    assert(!parent.sessionManager.getBranch().some((entry) => entry.message === cancelled));
+    release();
+    assert.deepEqual((await finished.promise).usage, usage(23));
+    assert.equal(parent.sessionManager.getEntries().filter((entry) => entry.type === "usage").length, 0);
   });
 });

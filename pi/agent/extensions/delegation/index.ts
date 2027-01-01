@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { statSync } from "node:fs";
 import { resolve } from "node:path";
+import type { Usage } from "@earendil-works/pi-ai";
 import { type ExtensionAPI, type ExtensionContext, SessionManager } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
 import { usageSince } from "../shared/usage.ts";
@@ -117,12 +118,78 @@ type Child = {
   operation?: { done: Promise<void>; stop: AbortController };
 };
 
+type PendingUsage = {
+  owner: string;
+  source?: Pick<ChildRecord, "provider" | "model">;
+  excludedBy?: string;
+  usage?: Usage;
+};
+
 // Only delegated in-memory ledgers retain descendants across runtime teardown.
 // Weak keys tie those checkpoints to the owning conversation, not to the runtime.
 const memoryChildren = new WeakMap<ExtensionContext["sessionManager"], Map<string, Child>>();
 
 export default function delegation(pi: ExtensionAPI): void {
   const children = new Map<string, Child>();
+  // Join the persisted exclusion with the finalized nested result. Pi can reuse call IDs.
+  let currentTurn = new Map<string, PendingUsage | null>();
+  const executing = new Map<string, { remaining: number; pending: PendingUsage | null }>();
+  const accountLateUsage = (callId: string, pending: PendingUsage, ctx: ExtensionContext) => {
+    const { excludedBy, source, usage } = pending;
+    if (!excludedBy || !source || !usage) return;
+    pending.usage = undefined;
+
+    const manager = ctx.sessionManager;
+    if (pending.owner !== manager.getSessionId() || !manager.getBranch().some((entry) => entry.id === excludedBy)) {
+      return;
+    }
+    if (usage.totalTokens || usage.cost.total) {
+      pi.appendUsage({ kind: "subagent", ...source, usage, note: callId });
+    }
+  };
+
+  pi.on("tool_execution_start", (event, ctx) => {
+    if (event.toolName !== "delegate" || !event.parentToolCallId) return;
+    const id = event.toolCallId;
+    const active = executing.get(id);
+    if (active) {
+      // Final results with an overlapping ID cannot be assigned to either call safely.
+      active.remaining++;
+      active.pending = null;
+      currentTurn.set(id, null);
+    } else {
+      const pending = currentTurn.has(id) ? null : { owner: ctx.sessionManager.getSessionId() };
+      currentTurn.set(id, pending);
+      executing.set(id, { remaining: 1, pending });
+    }
+  });
+  pi.on("tool_execution_end", (event, ctx) => {
+    if (event.toolName !== "delegate" || !event.parentToolCallId) return;
+    const id = event.toolCallId;
+    const active = executing.get(id);
+    if (!active) return;
+    if (--active.remaining === 0) executing.delete(id);
+    if (!active.pending) return;
+    active.pending.usage = (event.result as { usage?: Usage }).usage;
+    accountLateUsage(id, active.pending, ctx);
+  });
+  pi.on("turn_end", (event, ctx) => {
+    const candidates = currentTurn;
+    currentTurn = new Map();
+    for (const entryId of event.toolResultEntryIds) {
+      const entry = ctx.sessionManager.getEntry(entryId);
+      if (entry?.type !== "message" || entry.message.role !== "toolResult" || !entry.message.isError) continue;
+      for (const call of entry.message.nestedCalls?.calls ?? []) {
+        if (call.name !== "delegate" || call.status !== "unfinished") continue;
+        const pending = candidates.get(call.id);
+        if (!pending) continue;
+        pending.excludedBy = entryId;
+        accountLateUsage(call.id, pending, ctx);
+      }
+    }
+  });
+  pi.on("agent_settled", () => currentTurn.clear());
+
   let ready = true;
   const assertReady = () => {
     if (!ready) throw new Error("Delegation is restoring parent branch state; reload if restoration failed");
@@ -292,6 +359,7 @@ export default function delegation(pi: ExtensionAPI): void {
       stop.signal.addEventListener("abort", abort, { once: true });
       const forwardAbort = () => stop.abort();
       signal?.addEventListener("abort", forwardAbort, { once: true });
+      const pending = currentTurn.get(toolCallId);
       let resultCallId: string | undefined = toolCallId;
       const reportUsage = () => {
         const ledger = active.live?.session.sessionManager ?? manager;
@@ -301,6 +369,10 @@ export default function delegation(pi: ExtensionAPI): void {
         // If saving fails, the error path reports from the advanced cursor.
         resultCallId = undefined;
         save(active, callId);
+        if (pending) {
+          const { provider, model } = active.record;
+          pending.source = { provider, model };
+        }
         return usage;
       };
       try {

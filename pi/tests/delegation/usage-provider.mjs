@@ -32,6 +32,30 @@ const text = (message) =>
 
 // Only the network edge is synthetic; credentials and all session/tool execution remain real.
 export default function usageProvider(pi) {
+  pi.on("tool_call", async (event) => {
+    if (event.toolName === "delegate" && event.input.prompt === "Hold before execution") {
+      await new Promise((release) => network.emit("before-delegate", release));
+    }
+  });
+  pi.on("tool_result", async (event) => {
+    if (event.toolName !== "delegate") return;
+    if (event.isError && network.listenerCount("before-delegate-result")) {
+      await new Promise((release) => network.emit("before-delegate-result", release));
+    }
+    // Pi permits extensions to replace result details without changing usage.
+    return { details: { ...event.details } };
+  });
+  pi.on("message_end", async ({ message }) => {
+    if (
+      message.role === "toolResult" &&
+      message.toolName === "codemode" &&
+      message.nestedCalls?.calls.some((call) => call.name === "delegate" && call.status === "unfinished") &&
+      network.listenerCount("before-unfinished-result")
+    ) {
+      await new Promise((release) => network.emit("before-unfinished-result", release));
+    }
+  });
+
   const fake = ai.fauxProvider({
     provider: providerId,
     models: [{ id: modelId, reasoning: true }, { id: "alternate" }],
@@ -55,15 +79,22 @@ export default function usageProvider(pi) {
       network.emit("request", prompt, { model: model.id, reasoning: options.reasoning }, context);
       let response;
       let units;
-      if (prompt.startsWith("ACCEPTANCE_CODE:")) {
-        const completed = messages.slice(userIndex + 1).find((message) => message.role === "toolResult");
-        if (completed) network.emit("codemode-result", completed);
-        units = completed ? 2 : 1;
-        response = completed
-          ? ai.fauxAssistantMessage("PARENT_DONE")
-          : ai.fauxAssistantMessage(ai.fauxToolCall("codemode", { code: prompt.slice("ACCEPTANCE_CODE:".length) }), {
-              stopReason: "toolUse",
-            });
+      const repeatId = prompt.startsWith("ACCEPTANCE_REPEAT_ID:");
+      if (repeatId || prompt.startsWith("ACCEPTANCE_CODE:")) {
+        const completed = messages.slice(userIndex + 1).filter((message) => message.role === "toolResult");
+        if (completed.length) network.emit("codemode-result", completed.at(-1));
+        const scripts = repeatId
+          ? JSON.parse(prompt.slice("ACCEPTANCE_REPEAT_ID:".length))
+          : [prompt.slice("ACCEPTANCE_CODE:".length)];
+        const code = scripts[completed.length];
+        units = code === undefined ? 2 : 1;
+        response =
+          code === undefined
+            ? ai.fauxAssistantMessage("PARENT_DONE")
+            : ai.fauxAssistantMessage(
+                ai.fauxToolCall("codemode", { code }, repeatId ? { id: "reused-codemode-id" } : undefined),
+                { stopReason: "toolUse" },
+              );
       } else if (prompt === "Read note.txt") {
         const read = messages
           .slice(userIndex + 1)

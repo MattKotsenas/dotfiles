@@ -29,9 +29,13 @@ false or missing means the total includes estimates. Component costs remain esti
 Follow-ups exclude previously reported entries and pick up usage recorded since the
 last result. Charges recorded after the final call remain unreported.
 Pi adds returned usage to the outer codemode result and the parent's totals, including
-when the script fails. Cancellation does not wait for child cleanup, so usage returned
-after the outer result is persisted is absent from parent totals. Reporting late usage
-requires an upstream API ([Pi #11224](https://github.com/earendil-works/pi/issues/11224)).
+when the script fails. Cancellation still returns without waiting for child cleanup.
+If Pi saves the nested call as unfinished on the failed outer result, delegation
+can record its later usage once in the immediate parent's ledger. The charge can
+appear after cancellation settles or after a cost checkpoint. It does not update
+a grandparent that has already collected the parent's usage. Delegation skips the
+charge if it can't match the call unambiguously, the parent has reloaded, or the
+selected branch no longer contains that outer result.
 Failed or cancelled child calls still reject in codemode.
 Only usage recorded by Pi is included; a provider may bill requests without reporting usage.
 
@@ -157,8 +161,7 @@ against that installation instead:
 PI_SDK_ROOT=/path/to/pi-coding-agent node --test tests/delegation.*.test.mjs
 ```
 
-Typechecking always uses the pinned development SDK. Late-usage accounting tests
-are skipped for the cancellation limitation described above.
+Typechecking always uses the pinned development SDK.
 
 Acceptance tests exercise delegation through Pi's file loader, codemode and bundled
 CLI. A synthetic provider supplies deterministic responses and rejects incorrect
