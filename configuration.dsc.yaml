@@ -25,6 +25,19 @@ properties:
         allowPrerelease: true
       settings:
         Ensure: Present
+    # Replace this registry resource with Microsoft.Windows.Developer/Taskbar
+    # once it supports taskbar position.
+    - resource: PSDscResources/Registry
+      directives:
+        description: Position the Windows taskbar at the top
+        allowPrerelease: true
+      settings:
+        Key: HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced
+        ValueName: TaskbarLocation
+        ValueData: [1]
+        ValueType: Dword
+        Force: true
+        Ensure: Present
     - resource: PSDscResources/Registry
       directives:
         description: Enable Windows sudo in Input Closed mode
@@ -367,6 +380,22 @@ properties:
       settings:
         id: '9PGCV4V3BK4W'
         source: winget
+    - resource: PSDscResources/Script
+      directives:
+        # WinGetPackage misses this installed Store app by product ID.
+        description: Install GHCPSpendTray (GitHub Copilot usage monitor)
+        allowPrerelease: true
+      settings:
+        GetScript: |
+          $app = Get-AppxPackage -Name DamianEdwards.GHCPSpendTray -ErrorAction Stop
+          @{ Result = if ($app) { [string]$app.Version } else { 'absent' } }
+        TestScript: |
+          # The Store package requires Windows 11 22H2 or later.
+          if ([Environment]::OSVersion.Version.Build -lt 22621) { return $true }
+          [bool](Get-AppxPackage -Name DamianEdwards.GHCPSpendTray -ErrorAction Stop)
+        SetScript: |
+          winget install --id 9PMX96TSF295 --exact --source msstore --accept-source-agreements --accept-package-agreements --disable-interactivity
+          if ($LASTEXITCODE -ne 0) { throw "GHCPSpendTray install failed with exit code $LASTEXITCODE" }
     - resource: PSDscResources/Script
       directives:
         # WinGet offers YASB 2. Extract v3 without registering a second startup
