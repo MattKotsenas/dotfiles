@@ -1,0 +1,37 @@
+[Unit]
+Name = "thide"
+Description = "Keep the Windows taskbar hidden"
+
+[Service]
+Kind = "Simple"
+Autostart = true
+Restart = "OnFailure"
+RestartSec = 2
+
+[Service.ExecStart]
+Executable = "$USERPROFILE/.local/opt/thide/thide.exe"
+
+[[Service.ExecStop]]
+# THide's CLI posts the quit request without waiting. Give THide time to
+# restore Explorer's taskbar before WPM terminates the process.
+Executable = "pwsh.exe"
+Arguments = [
+    "-NoProfile",
+    "-NonInteractive",
+    "-Command",
+    '''
+    $ErrorActionPreference = "Stop"
+    $exe = Join-Path $HOME '.local\opt\thide\thide.exe'
+    $session = (Get-Process -Id $PID).SessionId
+    $thide = Get-Process thide -ErrorAction SilentlyContinue |
+        Where-Object { $_.SessionId -eq $session -and $_.Path -eq $exe }
+    if (!$thide) { exit 0 }
+
+    $cli = Start-Process $exe -ArgumentList stop -Wait -PassThru -NoNewWindow
+    if ($cli.ExitCode) { throw "THide stop failed: $($cli.ExitCode)" }
+    if (!$thide.WaitForExit(5000)) { throw "THide did not stop within five seconds." }
+    ''',
+]
+
+[Service.Healthcheck.Process]
+DelaySec = 2

@@ -426,6 +426,51 @@ properties:
           } finally {
             Remove-Item -LiteralPath $stage -Recurse -Force
           }
+    - resource: PSDscResources/Script
+      id: install-thide
+      directives:
+        description: Provision THide for WPM
+        allowPrerelease: true
+      settings:
+        GetScript: |
+          @{ Result = "$env:USERPROFILE\.local\opt\thide" }
+        TestScript: |
+          Test-Path "$env:USERPROFILE\.local\opt\thide\thide.exe" -PathType Leaf
+        SetScript: |
+          $ErrorActionPreference = 'Stop'
+          $target = "$env:USERPROFILE\.local\opt\thide"
+          if (Test-Path $target) { throw "Move the incomplete installation at $target aside and retry." }
+
+          switch ([Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString()) {
+            'X64' {
+              $arch = 'x64'
+              $sha256 = 'd33bdc8b0468265924e7374286e578657a29c8c85edca4a9bddb197850afd97f'
+            }
+            'Arm64' {
+              $arch = 'arm64'
+              $sha256 = '85f1c2d91265654291c6cd448869ae53958455b551d98ac05d92711f3a4eea23'
+            }
+            default { throw "Unsupported THide architecture: $_" }
+          }
+
+          $stage = Join-Path (Split-Path $target) ([IO.Path]::GetRandomFileName())
+          $null = New-Item -ItemType Directory -Path $stage -Force
+          try {
+            $zip = Join-Path $stage 'thide.zip'
+            Invoke-WebRequest -Uri "https://github.com/amnweb/thide/releases/download/v0.1.3/thide-0.1.3-$arch-portable.zip" -OutFile $zip
+            if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne $sha256) {
+              throw "THide SHA-256 mismatch for $arch."
+            }
+
+            $image = Join-Path $stage 'image'
+            Expand-Archive -LiteralPath $zip -DestinationPath $image
+            if (!(Test-Path "$image\thide.exe" -PathType Leaf)) {
+              throw 'THide archive did not contain thide.exe.'
+            }
+            [IO.Directory]::Move($image, $target)
+          } finally {
+            Remove-Item -LiteralPath $stage -Recurse -Force
+          }
     - resource: CargoGit/CargoGitInstall
       id: install-komorebi
       dependsOn:

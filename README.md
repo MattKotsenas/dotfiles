@@ -41,6 +41,21 @@ user session. The unit starts automatically when the daemon starts.
 Use `wpmctl stop yasb` to keep the bar stopped through the current session.
 Check `~/.config/yasb/yasb.log` if the bar doesn't appear.
 
+### THide
+
+[THide](https://github.com/amnweb/thide) keeps the Windows taskbar hidden,
+including at the bottom edge. YASB stays visible. On a fresh profile, the
+installer provisions the portable release under `~/.local/opt/thide` and
+links the WPM unit.
+
+If `wpmd` is already running, run `wpmctl reload` and `wpmctl start thide`.
+Use `wpmctl stop thide` to let THide restore the taskbar. If a forced stop
+leaves it hidden, start and stop THide again, then check **Automatically
+hide the taskbar** in Windows Settings.
+
+THide starts automatically with `wpmd`. For sign-in startup, Windows must
+launch `wpmd` in your user session. Leave THide's own autostart disabled.
+
 ### Komorebi motion
 
 Use a version whose `komorebic static-config-schema` includes `ghost_movement`
