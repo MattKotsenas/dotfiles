@@ -660,11 +660,13 @@ properties:
       dependsOn:
         - install-rustup
       directives:
-        description: Install tuicr 0.28.0 (code-review TUI)
+        description: Install tuicr 0.32.0 (code-review TUI)
         allowPrerelease: true
       settings:
         Url: https://github.com/agavra/tuicr.git
-        Rev: f098fb8f0911f6b9b14c80e23f79ab084cf5ef91
+        Rev: 44513560de5b28963b986310927272009e7f4c92
+        # Restore the lockfile once the package mirror carries anyhow 1.0.106.
+        Locked: false
         Crates:
           - tuicr
     - resource: PSDscResources/Script
